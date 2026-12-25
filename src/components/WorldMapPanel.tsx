@@ -62,21 +62,21 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
   }, []);
 
   useEffect(() => {
-    const travel = snapshot?.world.travel;
-    if (!travel) return;
-    const remaining = new Date(travel.arrivesAt).getTime() - clock;
-    if (remaining > 0) return;
+    const arrivesAt = snapshot?.world.travel?.arrivesAt;
+    if (!arrivesAt) return;
     let active = true;
-    void completeSoloTravel(profileId).then((next) => {
-      if (active) {
-        accept(next);
-        setMessage("Έφτασες στον προορισμό σου. Η νέα τοποθεσία προστέθηκε στις ανακαλύψεις σου.");
-      }
-    }).catch((error: unknown) => {
-      if (active) setMessage(error instanceof Error ? error.message : "Δεν ολοκληρώθηκε το ταξίδι.");
-    });
-    return () => { active = false; };
-  }, [snapshot?.world.travel?.arrivesAt, clock, profileId]);
+    const timer = window.setTimeout(() => {
+      void completeSoloTravel(profileId).then((next) => {
+        if (active) {
+          accept(next);
+          setMessage("Έφτασες στον προορισμό σου. Η νέα τοποθεσία προστέθηκε στις ανακαλύψεις σου.");
+        }
+      }).catch((error: unknown) => {
+        if (active) setMessage(error instanceof Error ? error.message : "Δεν ολοκληρώθηκε το ταξίδι.");
+      });
+    }, Math.max(0, new Date(arrivesAt).getTime() - Date.now()));
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [snapshot?.world.travel?.arrivesAt, profileId]);
 
   const world = snapshot?.world;
   const current = world ? getWorldLocation(world.currentLocationId) : undefined;
