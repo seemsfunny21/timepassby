@@ -42,6 +42,15 @@ class TimeByPassDatabase extends Dexie {
       groupCache: "id, version, updatedAt",
       outbox: "id, type, createdAt, status"
     });
+    this.version(2).stores({
+      characters: "id, profileId, mode, updatedAt, [profileId+updatedAt]",
+      soloEvents: "id, characterId, sequence, createdAt, dayKey",
+      backups: "id, profileId, scheduledDayKey, createdAt, [profileId+createdAt]",
+      metadata: "key",
+      dailyActions: "key",
+      groupCache: "id, version, updatedAt",
+      outbox: "id, type, createdAt, status"
+    });
   }
 }
 
