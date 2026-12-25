@@ -271,3 +271,36 @@ h1 { margin-bottom: 0; font-family: Georgia, serif; font-size: 23px; font-weight
   .journey-heading h3 { font-size: 17px; }
   .journey-button { width: 100%; min-width: 0; }
 }
+
+
+/* Starter quest objectives */
+.starter-quest {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid rgba(198, 161, 91, 0.22);
+  border-radius: 10px;
+  background: rgba(34, 40, 50, 0.48);
+}
+.starter-quest h4 {
+  margin: 0 0 6px;
+  color: var(--gold-bright);
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+}
+.starter-quest > p:not(.eyebrow):not(.quest-reward) {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.starter-quest ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.starter-quest li { display: flex; justify-content: space-between; gap: 12px; color: var(--text-secondary); font-size: 12px; }
+.starter-quest li strong { color: var(--gold-bright); white-space: nowrap; }
+.starter-quest li.is-complete span { color: #A9D49A; }
+.starter-quest li.is-complete strong { color: #A9D49A; }
+.quest-reward { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line-subtle); color: var(--gold); font-size: 11px; line-height: 1.5; }
+@media (max-width: 420px) {
+  .starter-quest { padding: 13px; }
+  .starter-quest li { align-items: flex-start; font-size: 11px; }
+}
