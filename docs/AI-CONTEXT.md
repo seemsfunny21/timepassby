@@ -43,3 +43,18 @@ For every implementation task, report:
 - Tests actually run and their results.
 - Known limitations and unverified assumptions.
 - Relevant commit reference.
+
+
+## Offline-first architecture requirements
+
+Before any client persistence, Service Worker, synchronization or combat-command task, also read:
+- `docs/OFFLINE-FIRST-ARCHITECTURE.md`
+
+Treat these as mandatory:
+- Cache API is for application/static assets; IndexedDB is for local read models and the durable command outbox.
+- Supabase remains canonical for shared and authoritative game state.
+- Offline commands remain pending until server validation; never present unconfirmed combat/rewards as completed.
+- All accepted state-changing commands synchronize, not only battle reports.
+- Use idempotency, entity versions, transactional server updates and explicit conflict handling.
+- Do not assume ten players means at most ten battle reports per hour.
+- Verify offline, reconnect, retry, account-switch and ten-player concurrency acceptance tests before claiming completion.
