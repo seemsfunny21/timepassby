@@ -40,6 +40,7 @@ describe("group energy ledger", () => {
       { memberId:"member-1", amount:2 },
       { memberId:"member-2", amount:3 }
     ]);
+    expect(payment.ledger.entries.filter((entry) => entry.kind === "personal-spent")).toHaveLength(2);
   });
 
   it("records personal-only group payments for idempotent retries", () => {
@@ -49,6 +50,7 @@ describe("group energy ledger", () => {
     const payment = payForGroupActivity(empty, 4, "team-attack-2", [{ memberId:"member-1", available:4 }], now);
     const retry = payForGroupActivity(payment.ledger, 4, "team-attack-2", [{ memberId:"member-1", available:4 }], now);
     expect(payment.personalDeductions[0].amount).toBe(4);
+    expect(payment.ledger.entries.some((entry) => entry.kind === "personal-spent" && entry.memberId === "member-1")).toBe(true);
     expect(retry.personalDeductions).toEqual([]);
     expect(retry.ledger).toBe(payment.ledger);
   });
