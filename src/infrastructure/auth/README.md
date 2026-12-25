@@ -17,3 +17,13 @@ in IndexedDB, localStorage, URLs, logs or Git.
 
 Tests use mocked HTTP responses; live account registration and Zelda linking
 must be tested in the browser against the deployed shared project.
+
+## Credential formats
+
+The shared identity service accepts either a numeric PIN (4–12 digits) or
+a password (6–20 characters) for new profile registration. The browser form
+lets the player choose the format explicitly and validates it before submit.
+The Edge Function enforces the same registration rule; login remains backward
+compatible with existing credentials that may be longer than 20 characters.
+PINs and passwords use the same salted PBKDF2 credential storage and the
+existing server-side login gate. Do not store or log either value.
