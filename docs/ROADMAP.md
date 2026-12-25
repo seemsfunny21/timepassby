@@ -108,9 +108,9 @@
 
 
 ## Offline-first foundation (before the first playable release)
-- [ ] Select browser framework and verify desktop/mobile Service Worker support.
-- [ ] Define versioned local read models and IndexedDB schema.
-- [ ] Define Service Worker cache versioning and update/eviction strategy.
+- [x] Select browser framework and verify desktop/mobile Service Worker support.
+- [x] Define initial Dexie/IndexedDB schema for local character, events, backups, daily actions, group cache and outbox.
+- [x] Configure PWA Service Worker precache, app-shell navigation fallback and outdated-cache cleanup.
 - [ ] Define authenticated command outbox, idempotency and retry behavior.
 - [ ] Define server acknowledgements, entity versions and conflict UX.
 - [ ] Implement server-authoritative combat command and compact battle report.
@@ -132,21 +132,22 @@
 - [ ] Add server acknowledgement/idempotency tests for group actions.
 
 
-### D-008 implementation work (planned; not yet implemented)
-- [ ] Define Dexie stores for the single local character, ordered solo event history and rolling nightly backup snapshots.
-- [ ] Implement atomic nightly backup ahead of the action-renewal boundary and overdue-backup-on-launch behavior.
-- [ ] Define the versioned join/import command, validation rules, anti-cheat limits and idempotent transaction.
-- [ ] Block group activation until import acknowledgement; preserve the local save on failure.
-- [ ] Define the server-confirmed leave command and final personal-character snapshot handoff.
-- [ ] Block solo mutations until the leave snapshot is stored locally.
-- [ ] Test repeated join/leave requests, lost responses, stale entity versions and duplicate prevention.
-- [ ] Test missed nightly schedule, browser restart, storage quota failure and recovery from an earlier local snapshot.
-- [ ] Document that local backups cannot recover data after full browser/site-data or device loss.
+### D-008 implementation work
+- [x] Define Dexie stores for the single local character, ordered solo event history and rolling nightly backup snapshots.
+- [x] Implement atomic local backup snapshots, checksum verification, seven recovery points and overdue-backup-on-launch behavior.
+- [x] Define the client join/import and leave/snapshot request/response contracts with persisted idempotency keys.
+- [x] Block group activation until import acknowledgement; preserve the local save and retry key on failure.
+- [x] Define the server-confirmed leave contract and final personal-character snapshot handoff.
+- [x] Block solo mutations until the leave snapshot is stored locally.
+- [ ] Implement/deploy server-side validation, anti-cheat checks, transactional membership changes and idempotency storage.
+- [ ] Test repeated join/leave requests, lost responses, stale entity versions and duplicate prevention against a real backend.
+- [ ] Test browser storage quota failure and recovery from an earlier IndexedDB snapshot.
+- [x] Document that local backups cannot recover data after full browser/site-data or device loss.
 
 
 ### D-009 implementation work
-- [ ] Implement Athens calendar-day key and DST-safe next-midnight calculation.
-- [ ] Implement 24-action daily pool reset at 00:00 Europe/Athens; unused actions do not carry over.
-- [ ] Schedule one local-only backup at 23:50 Europe/Athens, retaining prior valid snapshots.
-- [ ] Ensure overdue backup runs on next app launch before solo mutations.
-- [ ] Add tests for midnight, daylight-saving transitions, missed backup and duplicate backup prevention.
+- [x] Implement Athens calendar-day key and DST-safe next-midnight calculation.
+- [x] Implement 24-action daily pool reset at 00:00 Europe/Athens; unused actions do not carry over.
+- [x] Schedule one local-only backup at 23:50 Europe/Athens, retaining seven prior valid snapshots.
+- [x] Ensure overdue backup runs on next app launch and before subsequent solo mutations.
+- [x] Add unit tests for midnight, daylight-saving transitions, missed backup and duplicate backup prevention.
