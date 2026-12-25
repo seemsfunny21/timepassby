@@ -236,3 +236,5 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElemen
 window.addEventListener("resize",()=>{if(currentLocation)travelTo(currentLocation);});
 regenEnergy();updateHud();
 if(hero()){if(state.location)travelTo(state.location);else travelTo(currentRace().home);}else showCreate();
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {})); }
