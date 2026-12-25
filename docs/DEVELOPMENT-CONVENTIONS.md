@@ -98,8 +98,8 @@ Every gameplay feature must declare whether its actions are:
 A feature may contain both action types, but each command must be explicitly classified. Solo-local actions must not mutate shared state. Group/shared actions must never be confirmed from a local-only write. Use the same character across both modes and implement join/leave transitions only according to D-008: validated server import before joining, final acknowledged server snapshot before resuming solo saves, idempotency and version checks throughout.
 
 
-## 9. Daily action clock and backup timing
-- Keep the fixed daily action reset in the domain layer, independent from UI components.
+## 9. Local backup timing and legacy movement pool
+- The former 24-action movement pool is legacy-only under D-011 and must not be extended as the new activity-energy economy.
+- Keep the local backup schedule independent from gameplay energy: one local snapshot daily at/after 23:50 `Europe/Athens`, with catch-up before later solo mutations when the browser missed the deadline.
 - Use `Europe/Athens` calendar-day calculations and test both winter/summer offsets and DST boundaries.
-- Run the local backup before solo mutations whenever its 23:50 deadline has passed and its day-key snapshot is missing.
 - Backup writes must be transactional and retain previous recovery points; never overwrite the only valid backup.
