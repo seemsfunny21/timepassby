@@ -84,7 +84,7 @@ export default function App() {
               : "Η τοπική αποθήκευση είναι ενημερωμένη."
           );
         } else {
-              setCharacter(await getLocalCharacter(profileId) ?? null);
+          setCharacter(await getLocalCharacter(profileId) ?? null);
           setCharacterReady(true);
           setBackupStatus("Η προσωπική πρόοδος ακολουθεί την επιβεβαιωμένη ομαδική κατάσταση του server.");
         }
@@ -156,7 +156,6 @@ export default function App() {
     try {
       await sharedAccountService.logout();
       setAccount(null);
-      setPool(null);
       setCharacter(null);
       setAuthMessage("Αποσυνδέθηκες από τον κοινό λογαριασμό.");
     } catch (error) {
