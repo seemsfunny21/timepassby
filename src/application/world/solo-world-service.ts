@@ -1,0 +1,242 @@
+import type { CharacterSave } from "../../domain/character/local-save-types";
+import { refreshActivityEnergy, type ActivityEnergy } from "../../domain/actions/activity-energy";
+import { getAthensDayKey } from "../../domain/time/athens-clock";
+import { getTravelMinutes, getWorldLocation, WORLD_ENEMIES } from "../../domain/world/world-map";
+import { readActivityEnergy, readWorldState, type WorldState } from "../../domain/world/world-state";
+import { getGameplayMode, getLocalCharacter, saveSoloMutation } from "../../infrastructure/local/solo-save-service";
+
+export interface SoloWorldSnapshot {
+  character: CharacterSave;
+  world: WorldState;
+  energy: ActivityEnergy;
+  now: string;
+}
+
+function jsonValue<T>(value: T): CharacterSave["payload"][string] {
+  return value as unknown as CharacterSave["payload"][string];
+}
+
+function ensureSolo(mode: string): void {
+  if (mode !== "solo") throw new Error("Το νέο σύστημα χάρτη είναι προς το παρόν διαθέσιμο μόνο στην προσωπική λειτουργία. Η ομαδική έκδοση απαιτεί server-authoritative gameplay.");
+}
+
+async function currentCharacter(profileId: string): Promise<CharacterSave> {
+  if (!profileId) throw new Error("Απαιτείται συνδεδεμένος λογαριασμός.");
+  ensureSolo(await getGameplayMode(profileId));
+  const character = await getLocalCharacter(profileId);
+  if (!character) throw new Error("Δεν βρέθηκε χαρακτήρας.");
+  return character;
+}
+
+export async function getSoloWorldSnapshot(profileId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+  const character = await currentCharacter(profileId);
+  const energy = refreshActivityEnergy(readActivityEnergy(character.payload.activityEnergy), now);
+  return {
+    character,
+    world: readWorldState(character.payload.worldState),
+    energy,
+    now: now.toISOString()
+  };
+}
+
+async function commitWorldMutation(input: {
+  character: CharacterSave;
+  world: WorldState;
+  type: string;
+  payload: Record<string, string | number | boolean | null>;
+  now: Date;
+  energyCost?: number;
+}): Promise<CharacterSave> {
+  return saveSoloMutation({
+    character: {
+      ...input.character,
+      payload: { ...input.character.payload, worldState: jsonValue(input.world) }
+    },
+    activityEnergyCost: input.energyCost,
+    now: input.now,
+    event: {
+      id: crypto.randomUUID(),
+      characterId: input.character.id,
+      type: input.type,
+      payload: input.payload
+    }
+  });
+}
+
+export async function startSoloTravel(profileId: string, destinationId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  if (world.travel) throw new Error("Βρίσκεσαι ήδη σε ταξίδι.");
+  if (world.battle) throw new Error("Δεν μπορείς να ταξιδέψεις όσο βρίσκεσαι σε μάχη.");
+  const destination = getWorldLocation(destinationId);
+  if (!destination) throw new Error("Η τοποθεσία δεν υπάρχει στον χάρτη.");
+  const minutes = getTravelMinutes(world.currentLocationId, destinationId);
+  if (minutes === null) throw new Error("Η τοποθεσία δεν συνδέεται με την τρέχουσα θέση σου.");
+  const arrivesAt = new Date(now.getTime() + minutes * 60_000);
+  const nextWorld: WorldState = {
+    ...world,
+    travel: {
+      fromId: world.currentLocationId,
+      toId: destinationId,
+      startedAt: now.toISOString(),
+      arrivesAt: arrivesAt.toISOString()
+    }
+  };
+  const saved = await commitWorldMutation({
+    character, world: nextWorld, type: "world.travel.started",
+    payload: { fromId: world.currentLocationId, toId: destinationId, minutes },
+    now
+  });
+  return getSoloWorldSnapshotFromCharacter(saved, now);
+}
+
+export async function completeSoloTravel(profileId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  if (!world.travel) return getSoloWorldSnapshotFromCharacter(character, now);
+  if (new Date(world.travel.arrivesAt).getTime() > now.getTime()) {
+    return getSoloWorldSnapshotFromCharacter(character, now);
+  }
+  const destination = getWorldLocation(world.travel.toId);
+  if (!destination) throw new Error("Ο προορισμός του ταξιδιού δεν είναι πλέον διαθέσιμος.");
+  const nextWorld: WorldState = {
+    ...world,
+    currentLocationId: destination.id,
+    discoveredLocationIds: [...new Set([...world.discoveredLocationIds, destination.id])],
+    travel: null
+  };
+  const saved = await commitWorldMutation({
+    character, world: nextWorld, type: "world.travel.arrived",
+    payload: { locationId: destination.id },
+    now
+  });
+  return getSoloWorldSnapshotFromCharacter(saved, now);
+}
+
+export async function beginSoloEncounter(profileId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  if (world.travel) throw new Error("Πρέπει πρώτα να ολοκληρωθεί το ταξίδι.");
+  if (world.battle) throw new Error("Υπάρχει ήδη ενεργή μάχη.");
+  const location = getWorldLocation(world.currentLocationId);
+  if (!location?.encounterId) throw new Error("Δεν υπάρχει γνωστή εχθρική παρουσία σε αυτή την τοποθεσία.");
+  const cooldown = world.lairCooldowns[location.id];
+  if (cooldown && new Date(cooldown).getTime() > now.getTime()) {
+    throw new Error("Η περιοχή ανασυντάσσεται. Η απειλή θα επιστρέψει αργότερα.");
+  }
+  const enemy = WORLD_ENEMIES[location.encounterId];
+  if (!enemy) throw new Error("Δεν βρέθηκαν δεδομένα για αυτή τη συνάντηση.");
+  const battle = {
+    locationId: location.id,
+    enemyId: enemy.id,
+    enemyHealth: enemy.maxHealth,
+    heroHealth: world.heroHealth,
+    startedAt: now.toISOString()
+  };
+  const saved = await commitWorldMutation({
+    character, world: { ...world, battle }, type: "combat.started",
+    payload: { locationId: location.id, enemyId: enemy.id },
+    energyCost: 2, now
+  });
+  return getSoloWorldSnapshotFromCharacter(saved, now);
+}
+
+export interface BattleRoundResult {
+  snapshot: SoloWorldSnapshot;
+  outcome: "ongoing" | "victory" | "defeat";
+  heroDamage: number;
+  enemyDamage: number;
+  message: string;
+}
+
+export async function attackSoloEncounter(profileId: string, now = new Date()): Promise<BattleRoundResult> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  const battle = world.battle;
+  if (!battle) throw new Error("Δεν υπάρχει ενεργή μάχη.");
+  const enemy = WORLD_ENEMIES[battle.enemyId];
+  if (!enemy) throw new Error("Τα δεδομένα του εχθρού δεν είναι διαθέσιμα.");
+  const strength = typeof character.payload.attributes === "object" && character.payload.attributes !== null
+    ? Number((character.payload.attributes as Record<string, unknown>).strength ?? 10) : 10;
+  const classId = String(character.payload.classId ?? "warrior");
+  const classBonus = classId === "warrior" ? 5 : classId === "mage" ? 4 : classId === "archer" ? 3 : 2;
+  const heroDamage = Math.max(5, Math.floor(strength * 0.9) + classBonus);
+  const enemyHealth = Math.max(0, battle.enemyHealth - heroDamage);
+  let enemyDamage = 0;
+  let outcome: BattleRoundResult["outcome"] = "ongoing";
+  let nextWorld: WorldState;
+  let rewardExperience = 0;
+  let rewardGold = 0;
+  let message = "Η μάχη συνεχίζεται.";
+
+  if (enemyHealth <= 0) {
+    outcome = "victory";
+    rewardExperience = enemy.experience;
+    rewardGold = enemy.gold;
+    const cooldownMinutes = getWorldLocation(battle.locationId)?.kind === "lair" ? 30 : 10;
+    nextWorld = {
+      ...world,
+      battle: null,
+      heroHealth: battle.heroHealth,
+      gold: world.gold + rewardGold,
+      materials: enemy.material ? { ...world.materials, [enemy.material]: (world.materials[enemy.material] ?? 0) + 1 } : world.materials,
+      lairCooldowns: { ...world.lairCooldowns, [battle.locationId]: new Date(now.getTime() + cooldownMinutes * 60_000).toISOString() }
+    };
+    message = `Νίκη! Κέρδισες ${rewardExperience} XP και ${rewardGold} χρυσό.`;
+  } else {
+    enemyDamage = enemy.attack;
+    const heroHealth = Math.max(0, battle.heroHealth - enemyDamage);
+    if (heroHealth <= 0) {
+      outcome = "defeat";
+      nextWorld = { ...world, battle: null, heroHealth: 40 };
+      message = "Ηττήθηκες και υποχώρησες στην Πατρίδα με 40 ζωή. Δεν χάθηκαν αντικείμενα.";
+    } else {
+      nextWorld = { ...world, battle: { ...battle, enemyHealth, heroHealth }, heroHealth };
+    }
+  }
+
+  const nextPayload = { ...character.payload, experience: Number(character.payload.experience ?? 0) + rewardExperience };
+  const saved = await saveSoloMutation({
+    character: { ...character, payload: { ...nextPayload, worldState: jsonValue(nextWorld) } },
+    now,
+    event: {
+      id: crypto.randomUUID(), characterId: character.id, type: "combat.round",
+      payload: { enemyId: enemy.id, heroDamage, enemyDamage, outcome, rewardExperience, rewardGold }
+    }
+  });
+  return {
+    snapshot: await getSoloWorldSnapshotFromCharacter(saved, now),
+    outcome, heroDamage, enemyDamage, message
+  };
+}
+
+export async function exploreSoloLocation(profileId: string, now = new Date()): Promise<{ snapshot: SoloWorldSnapshot; message: string }> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  if (world.travel || world.battle) throw new Error("Δεν μπορείς να εξερευνήσεις όσο ταξιδεύεις ή μάχεσαι.");
+  const location = getWorldLocation(world.currentLocationId);
+  if (!location?.activity) throw new Error("Δεν υπάρχει διαθέσιμη δραστηριότητα σε αυτή την τοποθεσία.");
+  const material = location.activity === "gather" ? "Βότανα της Κοιλάδας" : "Ανακτημένα ευρήματα";
+  const nextWorld: WorldState = {
+    ...world,
+    materials: { ...world.materials, [material]: (world.materials[material] ?? 0) + 1 }
+  };
+  const saved = await commitWorldMutation({
+    character, world: nextWorld, type: "world.location.explored",
+    payload: { locationId: location.id, activity: location.activity, material },
+    energyCost: 1, now
+  });
+  return {
+    snapshot: await getSoloWorldSnapshotFromCharacter(saved, now),
+    message: `Βρήκες 1 × ${material}.`
+  };
+}
+
+async function getSoloWorldSnapshotFromCharacter(character: CharacterSave, now: Date): Promise<SoloWorldSnapshot> {
+  return {
+    character,
+    world: readWorldState(character.payload.worldState),
+    energy: refreshActivityEnergy(readActivityEnergy(character.payload.activityEnergy), now),
+    now: now.toISOString()
+  };
+}
