@@ -167,7 +167,27 @@ Time By Pass has two persistence modes. The client must know which mode an actio
 
 Solo and group data must be explicitly classified and stored separately in local schemas/namespaces. A solo action must never accidentally trigger a network write. A group action must never be treated as final using only a local write.
 
-**Unresolved before implementation:** the project must decide whether solo-earned character progression/items can be imported into group mode. If import is allowed, define a server validation and anti-cheat policy; never trust an arbitrary client-submitted solo balance, level, item or reward. If import is not allowed, solo and group progression must remain separate character/progression tracks. Do not implement this transition until the rule is approved.
+**Approved transition rule (D-008):** the player has one character and one continuous progression track across solo and group play. Solo progress is local until the player requests to join a group; joining requires a validated server import of the current local character snapshot. On confirmed group departure, the latest server-authoritative personal character snapshot returns to local storage and solo-local persistence resumes.
+
+### 12.1 One character and mode transitions
+
+- The same character identity, level, XP, personal inventory/equipment and personal progression continue between solo and group modes. There are no parallel solo/group character tracks.
+- Before joining a group, pause solo mutations and create a consistent local snapshot plus the available ordered local event history. Submit an idempotent import command to the authenticated server.
+- The server validates schema/ruleset versions, ownership, legal value ranges, progression consistency, item definitions, action limits and anti-duplication constraints. Because solo actions were not previously observed by the server, local history cannot be treated as cryptographic proof; anomaly checks and explicit anti-cheat limits are required.
+- The player becomes a group member only after the server accepts and commits the import. If validation or connectivity fails, joining does not complete, the player remains in solo mode, and the local save is preserved for retry or review.
+- Once in group mode, every group/shared state change is server-authoritative. The device updates its local character/read model only from acknowledged server results.
+- Leaving a group requires a server-confirmed membership transition and a final authoritative personal-character snapshot. After that acknowledgement, store the snapshot locally and resume solo-local saves. Shared team/world assets remain server-owned and are not copied into the personal save.
+- If the device is offline during departure, the exit remains pending; do not silently switch to solo mode using a potentially stale character snapshot.
+- Use idempotency keys and version checks for both join/import and leave/snapshot commands so retries cannot duplicate progression, items or rewards.
+
+### 12.2 Nightly solo backup
+
+- While the character is in solo mode, create one automatic local backup snapshot per night, scheduled ahead of that player's next 24-hour action-renewal boundary.
+- The backup is local-only and must not upload solo progress to Supabase. Keep a rolling set of prior snapshots so a damaged latest save can be recovered.
+- The backup process must be atomic: write and verify the new snapshot before marking it as the latest successful backup; never overwrite the only known-good snapshot first.
+- If the browser is closed or the platform does not run background work at the scheduled time, perform any overdue backup on the next app launch before allowing further solo mutations. Browser background execution is best-effort and cannot be guaranteed while the app is closed.
+- The nightly backup schedule does not decide whether action renewal uses a fixed daily reset or a rolling 24-hour rule; that gameplay timing rule remains separately unresolved.
+- IndexedDB snapshots protect against application-level save corruption, but they are not protection against the user clearing all site data, browser-profile loss or device loss. A portable export/restore feature would require a separate decision.
 
 ## 13. Revised acceptance tests for solo/group separation
 
@@ -178,4 +198,4 @@ Solo and group data must be explicitly classified and stored separately in local
 5. A solo action cannot mutate group inventory, shared currency, team state or shared world state.
 6. Group state received from the server is cached locally without becoming client-authoritative.
 7. Switching accounts or clearing site data follows the documented local-data retention warning.
-8. No solo-to-group import path exists until its validation/transfer policy is approved.
+8. Joining a group imports the same solo character exactly once; retries with the same idempotency key do not duplicate XP, items or rewards.\n9. A rejected/failed import leaves the player in solo mode with the local save intact.\n10. A confirmed group departure stores the final server snapshot locally before solo mutations resume.\n11. A group departure cannot silently complete offline or from stale cached state.\n12. A solo night backup is created at most once per scheduled night, is atomic, retains prior recovery points and causes no Supabase request.\n13. If the scheduled backup was missed while the browser was closed, it runs on next launch before another solo mutation.\n14. Backup scheduling does not assume or define the unresolved 24-hour action-renewal reset policy.
