@@ -42,6 +42,8 @@ export function startDailyActionResetScheduler(onReset: (pool: DailyActionPool) 
       try {
         const pool = await ensureDailyActionPool(new Date());
         onReset(pool);
+      } catch {
+        // The next action request or app resume re-evaluates the day key.
       } finally {
         schedule();
       }
