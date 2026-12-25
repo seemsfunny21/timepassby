@@ -77,7 +77,7 @@ This file records durable project decisions. Do not delete superseded entries; u
 
 
 ### D-009 — Fixed daily action reset at Athens midnight
-- **Status:** Approved
+- **Status:** Superseded for core gameplay by D-011 (legacy prototype data retained)
 - **Decision:** The player has a daily pool of up to 24 movement actions. The pool refills to 24 at 00:00 every calendar day in the `Europe/Athens` time zone. Unused actions do not carry over. Actions may be spent individually or in batches.
 - **Reason:** A predictable shared daily boundary for all players in the game's configured time zone.
 - **Constraints:**
@@ -93,3 +93,22 @@ This file records durable project decisions. Do not delete superseded entries; u
 - **Reason:** The shared identity permits multiple accounts to use the same browser. Global IndexedDB lookups or keys would otherwise mix private character state.
 - **Migration:** Dexie v2 migrates the former single-profile metadata/action keys and backup records to the profile ID on the latest existing character. Older backups derive their profile ID from their embedded character.
 - **Constraints:** Profile IDs are ownership selectors, not authorization proofs for future server commands. Server-side group imports still validate the authenticated profile independently.
+
+
+### D-011 — Hybrid world map, timed travel and activity energy
+- **Status:** Approved design baseline; numerical balancing and implementation pending.
+- **Decision:** Replace the fixed 24-movement-action loop with a hybrid world map. Players may freely inspect and navigate the map interface, while meaningful interactions occur at explicit location/encounter points. Roads, terrain, distance and discovery determine valid routes. Actual travel takes time based on route distance and conditions, but does not consume activity energy. Energy is spent on meaningful activities such as battles, exploration, gathering and special interactions.
+- **Decision — group energy:** Group activities/battles spend one shared team reserve per accepted logical group action, not one charge per member. The reserve receives daily baseline replenishment and additional energy from qualifying activities/rewards. If it is insufficient, eligible personal energy may be used or the team may earn more through special activities. All shared reserve changes require a transparent ledger and server-authoritative validation.
+- **Decision — encounters:** The world combines inspectable enemy encounters, where the player sees available information before opting in, with contextual ambushes governed by fair, testable rules.
+- **Decision — enemy presence:** The world combines persistent lairs/strongholds with dynamic patrols, roaming enemies, rare creatures and bosses.
+- **Decision — lair lifecycle:** Ordinary lairs can repopulate after a cooldown. Special quests/events can permanently destroy, seal, liberate, occupy or otherwise transform selected lairs. Shared transformations are recorded in world history and alter future world content.
+- **Reason:** Make the world map the central gameplay environment and replace repetitive movement clicks with meaningful choices, discovery, risk, cooperation and persistent consequences.
+- **Supersedes:** The pure node-to-node movement selection and instant/free travel selection from the preceding design discussion; D-009's 24 daily movement actions as the core action economy; and the former 24-move gate as the intended route to the common map.
+- **Constraints:**
+  - Map browsing and ordinary safe inspection are not charged as activities.
+  - Travel duration, personal energy capacity/regeneration, group reserve capacity/baseline, activity costs, personal contribution conversion, ambush probabilities, lair cooldowns and permanent transformation conditions remain open numerical/design details.
+  - Do not reuse the former 24-action pool as activity energy without a separate approved rule.
+  - Preserve existing local saves and legacy journey history; migration must be versioned and non-destructive.
+  - Solo-only state remains local. Group/shared energy, shared encounters and persistent shared world transformations are server-authoritative.
+  - AI-generated map/encounter content must pass deterministic schema, balance, permission and economy validation.
+  - No feature is considered implemented until code, tests and runtime verification exist.
