@@ -85,7 +85,7 @@ function showEnemy(enemy) {
     <div class="card-section"><h3>Πιθανές ανταμοιβές</h3><p>${enemy.reward}</p></div>
     <div class="card-section"><h3>Πιθανά λάφυρα</h3><p>${enemy.loot}</p></div>
     <div class="card-actions">
-      <button class="action-button" id="start-battle" type="button">Ενέργεια: Μάχη</button>
+      <button class="action-button" id="start-battle" type="button">Μάχη · υπό ανάπτυξη</button>
       <button class="action-button secondary" id="cancel-battle" type="button">Κλείσιμο</button>
     </div>`);
   document.getElementById("start-battle").addEventListener("click", showBattleResult);
