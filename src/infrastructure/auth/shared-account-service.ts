@@ -170,37 +170,14 @@ export class SharedAccountService {
     return this.loadSession(token);
   }
 
-  async linkExistingZeldaAccount(input: {
-    name: string;
-    credential: string;
-    credentialType: "pin" | "password";
-  }): Promise<SharedAccountSession> {
-    const profileToken = this.getStoredToken();
-    if (!profileToken) throw new Error("Πρέπει πρώτα να συνδεθείς στον κοινό λογαριασμό.");
-
-    const zeldaSession = await this.request<{ playerToken: string }>(
-      "zelda-account",
-      {
-        action: "loginZeldaPlayer",
-        name: input.name.trim(),
-        credential: input.credential,
-        credentialType: input.credentialType
-      }
-    );
-    if (!TOKEN_PATTERN.test(zeldaSession.playerToken)) {
-      throw new Error("Ο λογαριασμός Zelda επέστρεψε μη έγκυρη συνεδρία.");
-    }
-
-    await this.request(
+  async linkZeldaAccount(zeldaPlayerToken: string): Promise<SharedAccountProfile> {
+    const token = this.getStoredToken();
+    if (!token) throw new Error("Πρέπει πρώτα να συνδεθείς.");
+    const result = await this.request<{ ok: boolean; profile: SharedAccountProfile }>(
       "app-accounts",
-      {
-        action: "linkProvider",
-        provider: "zelda",
-        providerToken: zeldaSession.playerToken,
-        profileToken
-      }
+      { action: "linkProvider", provider: "zelda", providerToken: zeldaPlayerToken, profileToken: token }
     );
-    return this.loadSession(profileToken);
+    return result.profile;
   }
 
   async openZeldaProviderSession(): Promise<{ providerToken: string; expiresAt: string }> {
