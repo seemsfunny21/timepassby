@@ -4,6 +4,8 @@
 
 This implementation establishes the browser-side storage boundary:
 - Dexie/IndexedDB for local character saves, solo event history, daily actions and rolling backups.
+- Every character, daily-action pool, mode flag, transition lock and backup is scoped by the shared profile ID; account switching in one browser cannot expose another profile's save.
+- Dexie v2 migrates the original single-profile keys and backups into the matching profile namespace.
 - 24 daily actions reset at 00:00 in Europe/Athens.
 - One local backup snapshot at 23:50 Athens time, with catch-up on next launch if the previous day's backup was missed.
 - Each backup includes the character save, ordered solo event history and the daily action pool as it existed for that backup day.
@@ -13,6 +15,8 @@ This implementation establishes the browser-side storage boundary:
 - The PWA precaches the built application shell and versioned static assets.
 
 ## Important limits
+
+The starter character catalog contains four provisional races and four provisional classes from the Master Design examples. All seven base attributes start at 10; racial/class bonuses and derived combat formulas are not applied until the balance ruleset is approved.
 
 The checksum is an accidental-corruption check only; it is not cryptographic proof of player actions. The backup is local-only and is not a cloud backup. Browser storage can be cleared or lost with the device. A backup cannot recover from total device/site-data loss.
 
