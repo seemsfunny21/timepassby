@@ -14,7 +14,7 @@
 
 ## Current status
 
-Το repository βρίσκεται στη **Φάση 0 — Βάση έργου**. Έχει καταγραφεί ο σχεδιασμός, η αρχική τεχνική αρχιτεκτονική και το μοντέλο ταυτότητας/πρόσβασης. Δεν έχει ξεκινήσει ακόμη η υλοποίηση gameplay ή η σύνδεση με Supabase.
+Το repository βρίσκεται στη **Φάση 0 — Βάση έργου**. Έχει ξεκινήσει η αρχική υλοποίηση του client, της τοπικής αποθήκευσης, του ημερήσιου ρολογιού και του PWA shell. Δεν έχει ξεκινήσει ακόμη το gameplay ή η σύνδεση με πραγματικό Supabase backend.
 
 ## Repository and data ownership
 
@@ -32,7 +32,7 @@
 
 ## Offline-first architecture
 
-The desktop and mobile clients are designed to work from local cached assets and IndexedDB read models, with a durable command outbox and server-authoritative synchronization. See [Offline-First Architecture](docs/OFFLINE-FIRST-ARCHITECTURE.md). This is an approved design direction, not yet an implemented feature.
+The desktop and mobile clients are designed to work from local cached assets and IndexedDB read models, with a durable command outbox and server-authoritative synchronization. See [Offline-First Architecture](docs/OFFLINE-FIRST-ARCHITECTURE.md). The initial PWA shell and local persistence foundation are now in source code; the full game, authenticated group backend and cross-device synchronization are not yet implemented.
 
 
 ## Approved client stack and gameplay persistence
@@ -49,3 +49,16 @@ The player uses one continuous character across solo and group play: solo saves 
 ## Daily action clock
 
 The 24-action daily pool refills at 00:00 Europe/Athens; unused actions do not carry over. Solo mode creates its local recovery snapshot at 23:50 Europe/Athens. See [D-009](docs/DECISIONS.md).
+
+
+## Local development
+
+Requires Node.js 22.12 or newer.
+
+- npm install
+- npm run dev
+- npm run typecheck
+- npm test
+- npm run build
+
+See [Local Persistence](docs/LOCAL-PERSISTENCE.md) for implemented scope and remaining backend requirements.
