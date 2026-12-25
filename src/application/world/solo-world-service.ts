@@ -301,3 +301,19 @@ export async function transformSoloLair(profileId: string, now = new Date()): Pr
   });
   return getSoloWorldSnapshotFromCharacter(saved, now);
 }
+
+export async function restSoloHero(profileId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  const location = getWorldLocation(world.currentLocationId);
+  if (!location?.safe) throw new Error("Μπορείς να αναπαυθείς μόνο σε ασφαλή τοποθεσία.");
+  if (world.travel || world.battle) throw new Error("Δεν μπορείς να αναπαυθείς κατά τη διάρκεια ταξιδιού ή μάχης.");
+  if (world.heroHealth >= 100) throw new Error("Η ζωή σου είναι ήδη πλήρης.");
+  const nextWorld: WorldState = { ...world, heroHealth:100 };
+  const saved = await commitWorldMutation({
+    character, world:nextWorld, type:"character.rested",
+    payload:{ locationId:location.id, restored:100-world.heroHealth },
+    energyCost:1, now
+  });
+  return getSoloWorldSnapshotFromCharacter(saved, now);
+}
