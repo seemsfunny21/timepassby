@@ -263,3 +263,34 @@
 7. Μην ισχυρίζεται ότι κάτι υλοποιήθηκε ή δοκιμάστηκε αν δεν υπάρχει αντίστοιχο commit και πραγματικό αποτέλεσμα ελέγχου.
 
 Η AI χρησιμοποιεί τα Markdown ως ελεγχόμενο project context. Δεν θεωρεί ότι θυμάται αυτόματα όλο το repository: πρέπει να ανακτά τα σχετικά αρχεία σε κάθε νέα εργασία και να αντιμετωπίζει τις εγκεκριμένες αποφάσεις ως constraints.
+
+
+## 15. Offline-first client and local persistence
+
+Time By Pass uses an **offline-first, server-authoritative** client on both desktop and mobile browsers. The device keeps a local working copy for responsiveness and temporary disconnection; it never becomes the authority for shared game state.
+
+- **Service Worker + Cache API:** application shell, versioned build files, fonts, icons, static art and safe versioned public definitions.
+- **IndexedDB:** synchronized read models, local preferences/drafts, pending command outbox, idempotency IDs, sync cursors and entity versions.
+- Cache API is disposable asset cache, not a database. IndexedDB is durable local working storage but may be cleared; neither is a backup.
+- The server remains canonical for identity/membership, characters, progression, inventory, wallets, teams, shared facilities, quests, world state, enemy/Boss HP, battle outcomes and rewards.
+- A new device reconstructs its local data from authorized server snapshots/events. It must not depend on another device's cache.
+- Local data is isolated by authenticated identity and application membership; logout/account switching must prevent cross-account display.
+
+The detailed contract and acceptance tests are in [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md).
+
+## 16. Offline commands and synchronization
+
+State-changing operations are represented as versioned commands persisted in an IndexedDB outbox before transmission. Each command has a unique idempotency key. On reconnection, the client submits pending commands; the server authenticates and validates permissions, membership, costs, limits, entity versions and game rules, then commits the state transition and audit/ledger records transactionally.
+
+- The client may display pending intent, but must not claim success or grant authoritative rewards before server acknowledgement.
+- Retried commands reuse the same idempotency key and cannot execute twice.
+- Stale commands are rejected, safely rebased where explicitly supported, or presented for resolution; no silent overwrites.
+- Synchronization is batched and event/command-driven, not performed for every UI interaction or through aggressive per-player polling.
+- Battle reports are cached locally, but they are not the only synchronized data: all accepted state-changing commands and authoritative responses must sync.
+- Reads refresh selectively through snapshots, cursors and optional Realtime notifications.
+
+## 17. Combat request model and initial scale
+
+A team attack is one logical server command. The server captures the official membership/build/equipment/ruleset/enemy snapshot, resolves the attack and commits shared HP, costs, contributions, rewards and ledgers as one authoritative transaction. Offline attacks may wait in the outbox; they are not resolved or confirmed on the device.
+
+The initial team target remains up to 10 players. Ten players each submitting one attack near the same time can generate up to ten attack commands, but this is not a fixed maximum of ten battle reports per hour: accumulated movement points and multiple actions can increase volume. A single team attack can also include several members' automated actions while remaining one logical command. Optimize through command batching where ordering permits, transactional resolution, compact reports and selective refresh. Measure actual usage under ten-player concurrency tests before making quota or hourly-volume claims.
