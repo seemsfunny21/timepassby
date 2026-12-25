@@ -18,8 +18,9 @@ export default function App() {
         if (!active) return;
         setMode(currentMode);
         if (currentMode === "solo") {
-          const currentPool = await ensureDailyActionPool();
+          // Catch up a missed previous-night backup before the midnight pool reset.
           const backup = await ensureNightlyBackup();
+          const currentPool = await ensureDailyActionPool();
           if (!active) return;
           setPool(currentPool);
           setBackupStatus(
