@@ -5,11 +5,16 @@ import { getNextNightlyBackupTime, getAthensDayKey } from "../../domain/time/ath
 import { localDb } from "./database";
 
 const BACKUPS_TO_KEEP = 7;
-const ACTION_POOL_KEY = "daily-action-pool";
-const LAST_MUTATION_KEY = "last-solo-mutation-at";
+
+function actionPoolKey(profileId: string): string {
+  return "daily-action-pool:" + profileId;
+}
+
+function lastMutationKey(profileId: string): string {
+  return "last-solo-mutation-at:" + profileId;
+}
 
 function checksum(value: string): string {
-  // FNV-1a detects accidental corruption; it is not a security or anti-cheat primitive.
   let hash = 0x811c9dc5;
   for (let index = 0; index < value.length; index += 1) {
     hash ^= value.charCodeAt(index);
@@ -18,15 +23,20 @@ function checksum(value: string): string {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-function backupPayload(backup: Pick<LocalBackup, "character" | "events" | "dailyActions">): string {
+function backupPayload(backup: Pick<LocalBackup, "profileId" | "character" | "events" | "dailyActions">): string {
   return JSON.stringify({
+    profileId: backup.profileId,
     character: backup.character,
     events: backup.events,
     dailyActions: backup.dailyActions
   });
 }
 
-export async function ensureNightlyBackup(now = new Date()): Promise<{ created: boolean; backup?: LocalBackup }> {
+export async function ensureNightlyBackup(
+  profileId: string,
+  now = new Date()
+): Promise<{ created: boolean; backup?: LocalBackup }> {
+  if (!profileId) throw new Error("A profile ID is required for a local backup.");
   return localDb.transaction(
     "rw",
     localDb.characters,
@@ -35,12 +45,14 @@ export async function ensureNightlyBackup(now = new Date()): Promise<{ created: 
     localDb.dailyActions,
     localDb.metadata,
     async () => {
-      const character = await localDb.characters.orderBy("updatedAt").last();
-      if (!character || character.mode !== "solo") return { created: false };
+      const character = (await localDb.characters.where("profileId").equals(profileId).toArray())
+        .filter((item) => item.mode === "solo")
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+      if (!character) return { created: false };
 
-      const previousBackups = await localDb.backups.toArray();
+      const previousBackups = await localDb.backups.where("profileId").equals(profileId).toArray();
       const backedUpDays = new Set(previousBackups.map((item) => item.scheduledDayKey));
-      const lastMutation = await localDb.metadata.get(LAST_MUTATION_KEY);
+      const lastMutation = await localDb.metadata.get(lastMutationKey(profileId));
       const lastMutationDayKey = typeof lastMutation?.value === "string"
         ? getAthensDayKey(new Date(lastMutation.value))
         : undefined;
@@ -48,20 +60,19 @@ export async function ensureNightlyBackup(now = new Date()): Promise<{ created: 
       if (!targetDayKey) return { created: false };
 
       const events = await localDb.soloEvents.where("characterId").equals(character.id).sortBy("sequence");
-      const storedPool = await localDb.dailyActions.get(ACTION_POOL_KEY);
+      const storedPool = await localDb.dailyActions.get(actionPoolKey(profileId));
       const todayKey = getAthensDayKey(now);
-      // A catch-up snapshot for yesterday must preserve yesterday's stored pool.
-      // A snapshot scheduled for today must include today's refreshed pool.
       const dailyActions = storedPool?.value
         ? (targetDayKey === todayKey
           ? refreshDailyActionPool(storedPool.value, now)
           : storedPool.value)
         : createDailyActionPool(now);
-      await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: dailyActions });
+      await localDb.dailyActions.put({ key: actionPoolKey(profileId), value: dailyActions });
 
       const createdAt = now.toISOString();
       const backupBase = {
-        id: "nightly:" + targetDayKey,
+        id: "nightly:" + profileId + ":" + targetDayKey,
+        profileId,
         scheduledDayKey: targetDayKey,
         createdAt,
         character,
@@ -69,21 +80,24 @@ export async function ensureNightlyBackup(now = new Date()): Promise<{ created: 
         dailyActions
       };
       const backup: LocalBackup = { ...backupBase, checksum: checksum(backupPayload(backupBase)) };
-
       await localDb.backups.put(backup);
-      const retained = trimBackupHistory(await localDb.backups.toArray(), BACKUPS_TO_KEEP);
+
+      const retained = trimBackupHistory(
+        await localDb.backups.where("profileId").equals(profileId).toArray(),
+        BACKUPS_TO_KEEP
+      );
       const retainedIds = new Set(retained.map((item) => item.id));
-      const removeIds = (await localDb.backups.toArray())
+      const removeIds = (await localDb.backups.where("profileId").equals(profileId).toArray())
         .filter((item) => !retainedIds.has(item.id))
         .map((item) => item.id);
       if (removeIds.length) await localDb.backups.bulkDelete(removeIds);
-
       return { created: true, backup };
     }
   );
 }
 
-export async function restoreLatestValidBackup(): Promise<LocalBackup | null> {
+export async function restoreLatestValidBackup(profileId: string): Promise<LocalBackup | null> {
+  if (!profileId) throw new Error("A profile ID is required to restore a local backup.");
   return localDb.transaction(
     "rw",
     localDb.characters,
@@ -91,13 +105,15 @@ export async function restoreLatestValidBackup(): Promise<LocalBackup | null> {
     localDb.backups,
     localDb.dailyActions,
     async () => {
-      const backups = await localDb.backups.orderBy("createdAt").reverse().toArray();
+      const backups = await localDb.backups.where("profileId").equals(profileId).toArray();
+      backups.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       for (const backup of backups) {
         if (checksum(backupPayload(backup)) !== backup.checksum) continue;
+        if (backup.character.profileId !== profileId) continue;
         await localDb.characters.put(backup.character);
         await localDb.soloEvents.where("characterId").equals(backup.character.id).delete();
         if (backup.events.length) await localDb.soloEvents.bulkPut(backup.events);
-        await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: backup.dailyActions });
+        await localDb.dailyActions.put({ key: actionPoolKey(profileId), value: backup.dailyActions });
         return backup;
       }
       return null;
@@ -105,10 +121,9 @@ export async function restoreLatestValidBackup(): Promise<LocalBackup | null> {
   );
 }
 
-export function startNightlyBackupScheduler(onBackup: () => void): () => void {
+export function startNightlyBackupScheduler(profileId: string, onBackup: () => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
-
   const schedule = () => {
     if (timer) clearTimeout(timer);
     if (stopped) return;
@@ -116,7 +131,7 @@ export function startNightlyBackupScheduler(onBackup: () => void): () => void {
     const next = getNextNightlyBackupTime(now);
     timer = setTimeout(async () => {
       try {
-        await ensureNightlyBackup(new Date());
+        await ensureNightlyBackup(profileId, new Date());
         onBackup();
       } catch {
         // The next app launch or scheduled run retries a missed backup.
@@ -125,7 +140,6 @@ export function startNightlyBackupScheduler(onBackup: () => void): () => void {
       }
     }, Math.max(0, next.getTime() - now.getTime()));
   };
-
   schedule();
   return () => {
     stopped = true;
