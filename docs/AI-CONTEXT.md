@@ -101,3 +101,10 @@ player's Zelda PIN/password in Time By Pass.
 - Group activities use a shared, server-authoritative energy reserve. Solo and shared energy/state must remain separated under D-006/D-008.
 - The old 24-move starter journey is legacy prototype only. Preserve existing saves; any migration must be versioned and non-destructive.
 - Exact energy capacities/costs, travel formula, ambush rates and lair cooldowns remain open; do not invent numeric rules.
+
+
+## v0.4 solo world slice
+- Implemented: `src/domain/world/world-map.ts`, `src/domain/world/world-state.ts`, `src/domain/world/dynamic-threats.ts`, `src/domain/actions/activity-energy.ts`, `src/domain/actions/group-energy.ts`, `src/application/world/solo-world-service.ts`, `src/components/WorldMapPanel.tsx`.
+- The first playable loop is solo-local only. It supports route-bound timed travel, 12/day provisional activity energy, 1-energy search/gather, 2-energy battle start, combat rounds, XP/gold/material rewards, defeat retreat, deterministic dynamic patrols, warned route ambushes and Wolf Den sealing.
+- Group energy is a pure domain ledger only. Do not claim multiplayer world state or group battles work; those require a namespaced server schema, transactional Edge Function and deployment/end-to-end tests.
+- Preserve the old 24-action data as legacy backup compatibility; never use it for new world actions.
