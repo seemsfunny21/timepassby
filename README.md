@@ -49,9 +49,9 @@ The desktop and mobile clients are designed to work from local cached assets and
 The player uses one continuous character across solo and group play: solo saves and nightly backups are local; joining requires server-validated import, and leaving requires a final server snapshot. See D-008 and D-009 in [Decision Log](docs/DECISIONS.md) and the [Offline-First Architecture](docs/OFFLINE-FIRST-ARCHITECTURE.md).
 
 
-## Daily action clock
+## Legacy daily movement pool
 
-The 24-action daily pool refills at 00:00 Europe/Athens; unused actions do not carry over. Solo mode creates its local recovery snapshot at 23:50 Europe/Athens. See [D-009](docs/DECISIONS.md).
+The former 24-action movement pool remains only for compatibility with the legacy prototype and existing local records. It is superseded as the core gameplay economy by D-011's activity-energy model. The local solo recovery snapshot remains scheduled daily at/after 23:50 Europe/Athens. See [D-009 and D-011](docs/DECISIONS.md).
 
 
 ## Local development
