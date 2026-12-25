@@ -11,6 +11,7 @@
 - [Development Conventions](docs/DEVELOPMENT-CONVENTIONS.md) — κοινό CSS, repository-first πολιτική και κανόνες τεκμηρίωσης.
 - [AI Context Protocol](docs/AI-CONTEXT.md) — υποχρεωτική σειρά ανάγνωσης και έλεγχος συμβατότητας πριν από αλλαγές.
 - [Decision Log](docs/DECISIONS.md) — εγκεκριμένες αποφάσεις και ιστορικό αλλαγών.
+- [Local Persistence](docs/LOCAL-PERSISTENCE.md) — τι έχει υλοποιηθεί για solo saves, backups και group transitions.
 
 ## Current status
 
