@@ -8,15 +8,16 @@
 - [x] Αρχική τεχνική αρχιτεκτονική.
 - [x] Καταγραφή κοινής ταυτότητας και ανεξάρτητης πρόσβασης ανά εφαρμογή.
 - [x] Καταγραφή στόχου desktop-first responsive web (υπολογιστής και κινητό).
-- [ ] Επιλογή client framework και package manager.
-- [ ] CI workflow, linting, formatting και type checking.
-- [ ] Environment variable template χωρίς secrets.
+- [x] Επιλογή client framework (React + TypeScript + Vite) και package manager (npm).
+- [x] CI workflow με type checking, unit tests και production build.
+- [x] Environment variable template χωρίς secrets.
 - [ ] Contribution rules και branch strategy.
 
 **Έξοδος:** επαναλήψιμη, ελεγμένη βάση ανάπτυξης.
 
 ## Φάση 1 — Supabase και ασφάλεια
-- [ ] Επιβεβαίωση/σύνδεση Supabase project.
+- [x] Απόφαση: κοινό Supabase project με το Zelda, κοινή ταυτότητα και απομονωμένα game data.
+- [ ] Εντοπισμός και επιβεβαίωση του ακριβούς Zelda production project ID πριν από οποιαδήποτε hosted αλλαγή.
 - [ ] Supabase CLI version και τρέχουσα τεκμηρίωση.
 - [ ] Local migrations workflow.
 - [ ] Κοινό identity/auth contract και membership ανά εφαρμογή.
