@@ -36,7 +36,7 @@ export const WORLD_LOCATIONS: readonly WorldLocation[] = [
   { id: "wolf-den", name: "Η Φωλιά των Λυκοθηρίων", description: "Μια βαθιά κοιλότητα κάτω από τις ρίζες. Τα ίχνη δείχνουν ότι η αγέλη επιστρέφει ξανά και ξανά.", kind: "lair", region: "Δάσος των Ψιθύρων", x: 76, y: 18, connections: [{to:"whispering-woods",minutes:2}], encounterId:"alpha-wolf" },
   { id: "moonwell", name: "Η Ασημένια Πηγή", description: "Μια πηγή με παράξενα φωτεινά νερά. Στις όχθες της φυτρώνουν σπάνια βότανα.", kind: "lake", region: "Δάσος των Ψιθύρων", x: 83, y: 42, connections: [{to:"whispering-woods",minutes:3}], activity:"gather" },
   { id: "ruined-watch", name: "Ο Ερειπωμένος Πύργος", description: "Ένα εγκαταλελειμμένο παρατηρητήριο που δεσπόζει πάνω από το πέρασμα.", kind: "ruins", region: "Ανατολικά Περάσματα", x: 79, y: 76, connections: [{to:"stone-bridge",minutes:3}], encounterId:"ruin-guardian", activity:"search" }
-] as const;
+];
 
 export const WORLD_ENEMIES: Readonly<Record<string, WorldEnemy>> = {
   "wood-wolf": { id:"wood-wolf", name:"Δασόλυκος", title:"Αρπακτικό του δάσους", maxHealth:34, attack:5, experience:22, gold:9, material:"Δέρμα θηρίου" },
