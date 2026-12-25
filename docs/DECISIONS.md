@@ -85,3 +85,11 @@ This file records durable project decisions. Do not delete superseded entries; u
   - Handle daylight-saving changes by calendar date/time-zone rules.
   - Do not implement rolling per-action 60-minute replenishment.
   - The nightly solo backup runs at 23:50 `Europe/Athens`, before the 00:00 reset.
+
+
+### D-010 — Account-scoped local character and solo state
+- **Status:** Approved implementation invariant derived from D-008.
+- **Decision:** The browser stores one local character per shared identity profile. Character lookup, daily action pool, gameplay mode, group-transition lock, last solo mutation timestamp and nightly backups are namespaced by profile ID. Switching accounts in the same browser must never reveal or mutate another account's local save.
+- **Reason:** The shared identity permits multiple accounts to use the same browser. Global IndexedDB lookups or keys would otherwise mix private character state.
+- **Migration:** Dexie v2 migrates the former single-profile metadata/action keys and backup records to the profile ID on the latest existing character. Older backups derive their profile ID from their embedded character.
+- **Constraints:** Profile IDs are ownership selectors, not authorization proofs for future server commands. Server-side group imports still validate the authenticated profile independently.
