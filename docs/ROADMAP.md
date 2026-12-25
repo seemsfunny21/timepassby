@@ -33,7 +33,8 @@
 - [x] Δημιουργία ενός τοπικού χαρακτήρα ανά κοινό profile.
 - [x] Αρχικό προφίλ, φυλή, κλάση και επτά ουδέτερα βασικά stats.
 - [x] Απομόνωση χαρακτήρα, action pool, mode και backup ανά account profile.
-- [ ] Action points και μία αρχική αποστολή.
+- [x] Solo εξερεύνηση με κόστος μίας ημερήσιας κίνησης ανά βήμα και ξεκλείδωμα κοινού χάρτη στην 24η κίνηση.
+- [ ] Πρώτη αρχική αποστολή με objectives και rewards.
 - [ ] Ένας NPC εχθρός και μία card-based μάχη.
 - [ ] Server-side υπολογισμός αποτελέσματος.
 - [ ] XP, νομίσματα και inventory reward.
@@ -117,6 +118,7 @@
 - [ ] Define server acknowledgements, entity versions and conflict UX.
 - [ ] Implement server-authoritative combat command and compact battle report.
 - [ ] Test offline startup, queued commands, reconnect and lost responses.
+- [x] Add profile-scoped solo journey events and atomic action-cost persistence.
 - [x] Add automated account-switch isolation tests for local characters, daily actions and backups.
 - [ ] Run ten-player concurrent attack and synchronization measurements.
 
