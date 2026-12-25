@@ -39,6 +39,20 @@ export class SupabaseGroupGateway implements GroupSyncGateway {
     if (!responseBody || typeof responseBody !== "object") {
       throw new Error("The group server returned an invalid response.");
     }
+    const candidate = responseBody as Record<string, unknown>;
+    const character = candidate.character as Record<string, unknown> | undefined;
+    if (
+      !character ||
+      typeof character.id !== "string" ||
+      typeof character.profileId !== "string" ||
+      typeof character.version !== "number" ||
+      typeof character.payload !== "object" ||
+      typeof candidate.membershipId !== "string" ||
+      typeof candidate.serverVersion !== "number" ||
+      typeof candidate.acceptedEventSequence !== "number"
+    ) {
+      throw new Error("The group server returned an incomplete character snapshot.");
+    }
     return responseBody as unknown as T;
   }
 
