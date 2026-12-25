@@ -54,5 +54,11 @@ export interface CharacterProfileData {
   attributes: typeof BASE_ATTRIBUTES;
   activeSkillIds: string[];
   equipment: Record<string, string | null>;
+  journey: {
+    movesCompleted: number;
+    currentLocationId: string;
+    discoveredLocationIds: string[];
+    commonMapUnlocked: boolean;
+  };
   createdAt: string;
 }
