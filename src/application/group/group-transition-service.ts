@@ -96,6 +96,15 @@ export class GroupTransitionService {
       character: pending.character,
       events: pending.events
     });
+    const lastSequence = pending.events.at(-1)?.sequence ?? 0;
+    if (
+      snapshot.character.id !== pending.character.id ||
+      !snapshot.membershipId ||
+      snapshot.acceptedEventSequence !== lastSequence ||
+      snapshot.serverVersion < pending.character.version
+    ) {
+      throw new Error("The server did not confirm a complete, valid character import.");
+    }
     await commitServerSnapshot(snapshot, "group");
     return snapshot;
   }
@@ -108,6 +117,13 @@ export class GroupTransitionService {
       membershipId: pending.membershipId,
       serverVersion: pending.serverVersion
     });
+    if (
+      snapshot.character.id !== pending.character.id ||
+      snapshot.membershipId !== pending.membershipId ||
+      snapshot.serverVersion < pending.serverVersion
+    ) {
+      throw new Error("The server did not return the final authoritative character snapshot.");
+    }
     await commitServerSnapshot(snapshot, "solo");
     return snapshot;
   }
