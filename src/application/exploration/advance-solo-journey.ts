@@ -81,7 +81,7 @@ export async function advanceSoloJourney(
       ...current,
       payload: {
         ...current.payload,
-        journey
+        journey: journey as unknown as CharacterSave["payload"][string]
       }
     },
     actionCost: 1,
