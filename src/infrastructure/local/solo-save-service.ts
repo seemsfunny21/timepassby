@@ -4,9 +4,21 @@ import { refreshDailyActionPool, spendDailyActions } from "../../domain/actions/
 import { ensureNightlyBackup } from "./backup-service";
 import { localDb } from "./database";
 
-const MODE_KEY = "gameplay-mode";
-const TRANSITION_LOCK_KEY = "group-transition-lock";
-const ACTION_POOL_KEY = "daily-action-pool";
+function modeKey(profileId: string): string {
+  return "gameplay-mode:" + profileId;
+}
+
+function transitionKey(profileId: string): string {
+  return "group-transition-lock:" + profileId;
+}
+
+function actionPoolKey(profileId: string): string {
+  return "daily-action-pool:" + profileId;
+}
+
+function lastMutationKey(profileId: string): string {
+  return "last-solo-mutation-at:" + profileId;
+}
 
 export class SoloModeUnavailableError extends Error {
   constructor() {
@@ -15,29 +27,35 @@ export class SoloModeUnavailableError extends Error {
   }
 }
 
-export async function getGameplayMode(): Promise<"solo" | "group"> {
-  const record = await localDb.metadata.get(MODE_KEY);
+export async function getGameplayMode(profileId: string): Promise<"solo" | "group"> {
+  if (!profileId) throw new Error("A profile ID is required to read gameplay mode.");
+  const record = await localDb.metadata.get(modeKey(profileId));
   return record?.value === "group" ? "group" : "solo";
 }
 
-export async function getLocalCharacter(): Promise<CharacterSave | undefined> {
-  return localDb.characters.orderBy("updatedAt").last();
+export async function getLocalCharacter(profileId: string): Promise<CharacterSave | undefined> {
+  if (!profileId) throw new Error("A profile ID is required to read a local character.");
+  const characters = await localDb.characters.where("profileId").equals(profileId).toArray();
+  return characters.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 }
 
 export async function saveSoloMutation(input: {
   character: CharacterSave;
   event: Omit<SoloEvent, "sequence" | "createdAt" | "dayKey">;
   actionCost?: number;
+  requireNoExistingCharacter?: boolean;
   now?: Date;
 }): Promise<CharacterSave> {
   const now = input.now ?? new Date();
+  const profileId = input.character.profileId;
+  if (!profileId) throw new Error("A profile ID is required for a solo save.");
   if (input.event.characterId !== input.character.id) {
     throw new Error("The solo event must belong to the character being saved.");
   }
   if (input.actionCost !== undefined && (!Number.isInteger(input.actionCost) || input.actionCost < 0)) {
     throw new RangeError("Action cost must be a non-negative integer.");
   }
-  await ensureNightlyBackup(now);
+  await ensureNightlyBackup(profileId, now);
 
   return localDb.transaction(
     "rw",
@@ -46,26 +64,35 @@ export async function saveSoloMutation(input: {
     localDb.metadata,
     localDb.dailyActions,
     async () => {
-      const mode = await localDb.metadata.get(MODE_KEY);
-      const lock = await localDb.metadata.get(TRANSITION_LOCK_KEY);
+      const mode = await localDb.metadata.get(modeKey(profileId));
+      const lock = await localDb.metadata.get(transitionKey(profileId));
       if (mode?.value === "group" || lock?.value) throw new SoloModeUnavailableError();
+
+      if (input.requireNoExistingCharacter) {
+        const existingCount = await localDb.characters.where("profileId").equals(profileId).count();
+        if (existingCount > 0) throw new Error("This account already has a character.");
+      }
 
       const duplicate = await localDb.soloEvents.get(input.event.id);
       if (duplicate) {
         const saved = await localDb.characters.get(input.character.id);
-        if (saved) return saved;
+        if (saved?.profileId === profileId) return saved;
       }
 
       const current = await localDb.characters.get(input.character.id);
+      if (current && current.profileId !== profileId) {
+        throw new Error("The character ID belongs to another account.");
+      }
       if (current && current.version > input.character.version) {
         throw new Error("The local character save is newer than the submitted mutation.");
       }
 
       if (input.actionCost && input.actionCost > 0) {
-        const storedPool = await localDb.dailyActions.get(ACTION_POOL_KEY);
+        const key = actionPoolKey(profileId);
+        const storedPool = await localDb.dailyActions.get(key);
         const pool = refreshDailyActionPool(storedPool?.value, now);
         const nextPool = spendDailyActions(pool, input.actionCost, now);
-        await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: nextPool });
+        await localDb.dailyActions.put({ key, value: nextPool });
       }
 
       const previousEvents = await localDb.soloEvents
@@ -88,8 +115,8 @@ export async function saveSoloMutation(input: {
 
       await localDb.characters.put(character);
       await localDb.soloEvents.put(event);
-      await localDb.metadata.put({ key: "last-solo-mutation-at", value: now.toISOString() });
-      await localDb.metadata.put({ key: MODE_KEY, value: "solo" });
+      await localDb.metadata.put({ key: lastMutationKey(profileId), value: now.toISOString() });
+      await localDb.metadata.put({ key: modeKey(profileId), value: "solo" });
       return character;
     }
   );
