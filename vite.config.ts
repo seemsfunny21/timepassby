@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  base: "/timepassby/",
   plugins: [
     react(),
     VitePWA({
@@ -13,17 +14,17 @@ export default defineConfig({
         short_name: "Time By Pass",
         description: "Συνεργατικό High Fantasy RPG",
         lang: "el",
-        start_url: "/",
-        scope: "/",
+        start_url: "./",
+        scope: "./",
         display: "standalone",
         background_color: "#101216",
         theme_color: "#101216",
-        icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }]
+        icons: [{ src: "favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }]
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,woff2,png,webp}"],
         cleanupOutdatedCaches: true,
-        navigateFallback: "/index.html"
+        navigateFallback: "index.html"
       },
       devOptions: { enabled: false }
     })
