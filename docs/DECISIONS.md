@@ -41,3 +41,21 @@ This file records durable project decisions. Do not delete superseded entries; u
   - Do not assume a maximum of ten battle reports per hour. Ten players is the initial team size, not an hourly request cap.
   - Avoid per-interaction network calls and continuous polling; batch safely and measure actual usage.
   - Implementation requires documented acceptance tests on desktop and mobile before release.
+
+
+### D-006 — Separate solo-local and group-synchronized gameplay
+- **Status:** Approved, with transition policy pending
+- **Decision:** Solo-only actions and progression are stored locally in IndexedDB and do not routinely write to Supabase. Actions affecting teams, other players, shared enemies/Bosses, shared discoveries, guilds, common facilities, marketplace, shared economy or persistent shared world state are server-synchronized and authoritative in Supabase.
+- **Reason:** Avoid unnecessary backend traffic for private solo play while preserving consistency and integrity for cooperative/shared play.
+- **Constraints:**
+  - Solo and group state must be explicitly separated and namespaced.
+  - A local solo result is not automatically trusted as a group result.
+  - Group actions are not confirmed until the server acknowledges them.
+  - Solo-local progress is device-bound and may be lost if browser storage is cleared or the device is lost.
+  - The solo-to-group import/transfer policy is unresolved and must be decided before implementing any transfer.
+
+### D-007 — Client technology baseline
+- **Status:** Approved
+- **Decision:** Use React + TypeScript + Vite for the web client, PWA/Service Worker for installability and offline application-shell caching, Dexie over IndexedDB for local persistence, and Supabase for authenticated shared/server-authoritative data.
+- **Reason:** A single responsive web codebase for desktop and mobile, with mature tooling for local-first behavior and structured TypeScript domain boundaries.
+- **Constraints:** Confirm current package versions and browser support during project bootstrap; do not create framework code until the bootstrap task begins. Keep all styling in the single canonical `src/styles/main.css`.
