@@ -186,10 +186,16 @@ function explore(){
     {name:"Παλαιός ταξιδιώτης",desc:"Ένας ταξιδιώτης μοιράζεται μαζί σου μια ιστορία.",run:()=>{state.gold+=8;return "Ο ταξιδιώτης σου προσφέρει 8 χρυσά για τις υπηρεσίες σου.";}},
     {name:"Μυστικό πέρασμα",desc:"Ανακαλύπτεις μια κρυφή διαδρομή που δεν υπάρχει στους χάρτες.",run:()=>{state.discoveries.push("Μυστικό πέρασμα — "+LOCATIONS[place].name);state.questProgress.relic++;return "Η ανακάλυψη καταγράφηκε στο Χρονικό.";}},
     {name:"Παγίδα",desc:"Ένα παλιό μηχανικό σύστημα ενεργοποιείται.",run:()=>{const d=4+Math.floor(Math.random()*8);hero().hp=Math.max(1,hero().hp-d);return "Η παγίδα σου προκαλεί "+d+" ζημιά.";}},
-    {name:"Ήσυχη διαδρομή",desc:"Δεν συναντάς κίνδυνο, αλλά μαθαίνεις καλύτερα την περιοχή.",run:()=>{state.gold+=4;return "Κέρδισες 4 χρυσά από ένα ξεχασμένο πουγκί.";}}
+    {name:"Ήσυχη διαδρομή",desc:"Δεν συναντάς κίνδυνο, αλλά μαθαίνεις καλύτερα την περιοχή.",run:()=>{state.gold+=4;return "Κέρδισες 4 χρυσά από ένα ξεχασμένο πουγκί.";}},
+    {name:"Γρίφος της Πέτρας",type:"puzzle",desc:"Μια αρχαία επιγραφή ζητά να λύσεις έναν γρίφο."},
+    {name:"Ίχνη τέρατος",type:"monster",desc:"Φρέσκα ίχνη οδηγούν σε μια εχθρική παρουσία."}
   ];
-  const ev=events[Math.floor(Math.random()*events.length)],out=ev.run();if(!state.explored.includes(place)){state.explored.push(place);state.questProgress.explore++;}
-  state.log.push("Εξερεύνηση: "+ev.name+" — "+LOCATIONS[place].name+".");save();
+  const ev=events[Math.floor(Math.random()*events.length)];
+  if(!state.explored.includes(place)){state.explored.push(place);state.questProgress.explore++;}
+  state.log.push("Εξερεύνηση: "+ev.name+" — "+LOCATIONS[place].name+".");
+  if(ev.type==="puzzle"){save();openCard(title("ΓΡΙΦΟΣ",ev.name,LOCATIONS[place].name)+'<div class="location-art">⌖</div><section class="card-section"><p>«Τι μεγαλώνει όσο περισσότερο αφαιρείς από αυτό;»</p></section><div class="card-actions"><button class="action-button secondary" data-answer="flame">Η φωτιά</button><button class="action-button" data-answer="hole">Η τρύπα</button><button class="action-button secondary" data-answer="shadow">Η σκιά</button></div>');return;}
+  if(ev.type==="monster"){save();openCard(title("ΕΝΕΔΡΑ",ev.name,LOCATIONS[place].name)+'<div class="enemy-art">🐺</div><section class="card-section"><p>'+ev.desc+'</p></section><div class="card-actions"><button class="action-button" data-action="encounter-wolf">Αντιμετώπισε το τέρας</button><button class="action-button secondary" data-action="close">Υποχώρηση</button></div>');return;}
+  const out=ev.run();save();
   openCard(title("ΕΞΕΡΕΥΝΗΣΗ",ev.name,LOCATIONS[place].name)+'<div class="location-art">'+(ev.name==="Ενέδρα"?"⚔":"✧")+'</div><section class="card-section"><p>'+ev.desc+'</p></section><div class="result-status">'+out+'</div><div class="card-actions">'+button("Συνέχεια","close",true)+button("Νέα εξερεύνηση","explore",false)+'</div>');
 }
 function showLocation(id){
@@ -213,8 +219,10 @@ function claimQuest(id){
 function notify(message){openCard(title("ΕΝΗΜΕΡΩΣΗ",message,""));}
 
 document.addEventListener("click",e=>{
+  const answer=e.target.closest("[data-answer]");if(answer){if(answer.dataset.answer==="hole"){state.gold+=18;hero().xp+=20;levelUp();state.log.push("Έλυσες τον Γρίφο της Πέτρας.");save();openCard(title("ΣΩΣΤΗ ΑΠΑΝΤΗΣΗ","Το μυστικό αποκαλύφθηκε","Κέρδισες 20 XP και 18 χρυσά."));}else{state.log.push("Δεν έλυσες τον Γρίφο της Πέτρας.");save();openCard(title("ΛΑΘΟΣ ΑΠΑΝΤΗΣΗ","Η επιγραφή σιωπά","Δεν υπήρξε ποινή. Μπορείς να συνεχίσεις την εξερεύνηση."));}return;}
+
   const race=e.target.closest("[data-race]");if(race){createHero(race.dataset.race);return;}
-  const action=e.target.closest("[data-action]");if(action){const a=action.dataset.action;({close:closeCard,profile:showProfile,skills:showSkills,inventory:showInventory,quests:showQuests,codex:showCodex,shop:showShop,explore:explore,battle:battle,save:()=>{save();notify("Η πρόοδός σου αποθηκεύτηκε σε αυτή τη συσκευή.");},reset:()=>{if(confirm("Να διαγραφεί η τοπική πρόοδος και να ξεκινήσει νέο παιχνίδι;")){localStorage.removeItem(SAVE_KEY);state=freshState();showCreate();updateHud();}}, "buy-potion":()=>buy("potion"),"buy-sword":()=>buy("sword"),"buy-armor":()=>buy("armor")})[a]?.();return;}
+  const action=e.target.closest("[data-action]");if(action){const a=action.dataset.action;({close:closeCard,profile:showProfile,skills:showSkills,inventory:showInventory,quests:showQuests,codex:showCodex,shop:showShop,explore:explore,battle:battle,"encounter-wolf":()=>{selectedEnemyId="wolf";showEnemy("wolf");},save:()=>{save();notify("Η πρόοδός σου αποθηκεύτηκε σε αυτή τη συσκευή.");},reset:()=>{if(confirm("Να διαγραφεί η τοπική πρόοδος και να ξεκινήσει νέο παιχνίδι;")){localStorage.removeItem(SAVE_KEY);state=freshState();showCreate();updateHud();}}, "buy-potion":()=>buy("potion"),"buy-sword":()=>buy("sword"),"buy-armor":()=>buy("armor")})[a]?.();return;}
   const item=e.target.closest("[data-use-item]");if(item){useItem(Number(item.dataset.useItem));return;}
   const claim=e.target.closest("[data-claim-quest]");if(claim){claimQuest(claim.dataset.claimQuest);return;}
 });
