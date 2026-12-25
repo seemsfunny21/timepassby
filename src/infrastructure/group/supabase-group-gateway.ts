@@ -36,7 +36,7 @@ export class SupabaseGroupGateway implements GroupSyncGateway {
     if (!response.ok) {
       throw new Error(responseBody?.error ?? "The group synchronization request failed.");
     }
-    return responseBody as T;
+    return responseBody as unknown as T;
   }
 
   joinGroup(request: GroupJoinRequest): Promise<GroupCharacterSnapshot> {
