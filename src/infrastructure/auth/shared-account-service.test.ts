@@ -23,8 +23,9 @@ describe("SharedAccountService", () => {
     const storage = new MemoryStorage();
     const fetcher = vi.fn()
       .mockResolvedValueOnce(jsonResponse({ ok: true, profileToken: token, profile }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true, membership: { status: "active" } }))
       .mockResolvedValueOnce(jsonResponse({ ok: true, profile }))
-      .mockResolvedValueOnce(jsonResponse({ ok: true, profile, membership: null, linkedApps: [] }));
+      .mockResolvedValueOnce(jsonResponse({ ok: true, profile, membership: { status: "active" }, linkedApps: [] }));
     const service = new SharedAccountService({
       projectUrl: "https://example.supabase.co",
       publishableKey: "sb_publishable_test",
@@ -35,11 +36,12 @@ describe("SharedAccountService", () => {
     const session = await service.register({ username: "tester", password: "correct-horse-battery" });
 
     expect(session.profile.id).toBe("profile-1");
-    expect(session.membership).toBeNull();
+    expect(session.membership?.status).toBe("active");
     expect(service.getStoredToken()).toBe(token);
     expect(fetcher.mock.calls[0][0]).toContain("/functions/v1/app-accounts");
     expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toMatchObject({ action: "registerProfile" });
-    expect(fetcher.mock.calls[2][1]?.headers).toMatchObject({ Authorization: "Bearer " + token });
+    expect(fetcher.mock.calls[1][0]).toContain("/functions/v1/timepassby-account");
+    expect(fetcher.mock.calls[3][1]?.headers).toMatchObject({ Authorization: "Bearer " + token });
   });
 
   it("restores the common profile and Time By Pass membership independently", async () => {
