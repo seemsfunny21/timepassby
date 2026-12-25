@@ -27,3 +27,17 @@ This file records durable project decisions. Do not delete superseded entries; u
 - **Decision:** AI agents must retrieve and read the project context documents and relevant feature documentation/code/tests before designing or implementing changes.
 - **Reason:** Keep long-term rules consistent and prevent regressions or contradictions.
 - **Constraints:** Chat memory is not a substitute for reading the current repository. If documentation conflicts and no superseding decision exists, stop and resolve the conflict before coding.
+
+
+### D-005 — Offline-first client with server-authoritative synchronization
+- **Status:** Approved
+- **Decision:** Time By Pass uses a local-first experience on desktop and mobile. The Service Worker/Cache API stores the application shell and static assets; IndexedDB stores local read models, preferences/drafts, synchronization metadata and a durable pending-command outbox. Supabase remains canonical for identity, player progress, shared world state, combat, economy and all authoritative results.
+- **Reason:** Improve responsiveness and resilience during intermittent connectivity while preserving cross-device recovery, fair gameplay and data integrity.
+- **Constraints:**
+  - Local cache is not the canonical save and can be cleared; all valuable player progress must be recoverable from the server.
+  - Offline state-changing actions may be queued but are not confirmed until server validation and acknowledgement.
+  - Every command that changes authoritative state must synchronize; battle reports are not the only synchronized payload.
+  - Commands require idempotency keys, validation and conflict/version handling. The server resolves combat and rewards.
+  - Do not assume a maximum of ten battle reports per hour. Ten players is the initial team size, not an hourly request cap.
+  - Avoid per-interaction network calls and continuous polling; batch safely and measure actual usage.
+  - Implementation requires documented acceptance tests on desktop and mobile before release.
