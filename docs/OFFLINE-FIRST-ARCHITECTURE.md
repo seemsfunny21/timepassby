@@ -182,11 +182,11 @@ Solo and group data must be explicitly classified and stored separately in local
 
 ### 12.2 Nightly solo backup
 
-- While the character is in solo mode, create one automatic local backup snapshot per night, scheduled ahead of that player's next 24-hour action-renewal boundary.
+- While the character is in solo mode, create one automatic local backup snapshot per night at 23:50 `Europe/Athens`, ten minutes before the fixed daily action reset at 00:00.
 - The backup is local-only and must not upload solo progress to Supabase. Keep a rolling set of prior snapshots so a damaged latest save can be recovered.
 - The backup process must be atomic: write and verify the new snapshot before marking it as the latest successful backup; never overwrite the only known-good snapshot first.
 - If the browser is closed or the platform does not run background work at the scheduled time, perform any overdue backup on the next app launch before allowing further solo mutations. Browser background execution is best-effort and cannot be guaranteed while the app is closed.
-- The nightly backup schedule does not decide whether action renewal uses a fixed daily reset or a rolling 24-hour rule; that gameplay timing rule remains separately unresolved.
+- The daily action pool contains up to 24 moves and refills to 24 at 00:00 `Europe/Athens`; unused moves do not carry over. The reset is based on the Athens calendar date, not elapsed 24-hour intervals. DST changes are handled by the IANA time zone database.
 - IndexedDB snapshots protect against application-level save corruption, but they are not protection against the user clearing all site data, browser-profile loss or device loss. A portable export/restore feature would require a separate decision.
 
 ## 13. Revised acceptance tests for solo/group separation
@@ -198,4 +198,4 @@ Solo and group data must be explicitly classified and stored separately in local
 5. A solo action cannot mutate group inventory, shared currency, team state or shared world state.
 6. Group state received from the server is cached locally without becoming client-authoritative.
 7. Switching accounts or clearing site data follows the documented local-data retention warning.
-8. Joining a group imports the same solo character exactly once; retries with the same idempotency key do not duplicate XP, items or rewards.\n9. A rejected/failed import leaves the player in solo mode with the local save intact.\n10. A confirmed group departure stores the final server snapshot locally before solo mutations resume.\n11. A group departure cannot silently complete offline or from stale cached state.\n12. A solo night backup is created at most once per scheduled night, is atomic, retains prior recovery points and causes no Supabase request.\n13. If the scheduled backup was missed while the browser was closed, it runs on next launch before another solo mutation.\n14. Backup scheduling does not assume or define the unresolved 24-hour action-renewal reset policy.
+8. Joining a group imports the same solo character exactly once; retries with the same idempotency key do not duplicate XP, items or rewards.\n9. A rejected/failed import leaves the player in solo mode with the local save intact.\n10. A confirmed group departure stores the final server snapshot locally before solo mutations resume.\n11. A group departure cannot silently complete offline or from stale cached state.\n12. A solo night backup is created at most once per scheduled night, is atomic, retains prior recovery points and causes no Supabase request.\n13. If the scheduled backup was missed while the browser was closed, it runs on next launch before another solo mutation.\n14. The daily action pool resets to 24 at 00:00 `Europe/Athens`, including across daylight-saving changes; unused actions do not carry over.\n15. Backup deadline is 23:50 `Europe/Athens` and is created at most once for each local calendar day.
