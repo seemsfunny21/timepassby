@@ -59,7 +59,7 @@ function travelTo(locationId) {
   if (target && mapCanvas && travelerToken) {
     const targetRect = target.getBoundingClientRect();
     const mapRect = mapCanvas.getBoundingClientRect();
-    travelerToken.style.left = `${targetRect.left - mapRect.left + targetRect.width / 2}px`;
+    travelerToken.style.left = `${targetRect.left - mapRect.left + targetRect.width / 2 + 28}px`;
     travelerToken.style.top = `${targetRect.top - mapRect.top + targetRect.height / 2}px`;
     travelerToken.hidden = false;
   }
@@ -151,4 +151,3 @@ backdrop.addEventListener("click", event => { if (event.target === backdrop) clo
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !backdrop.hidden) closeCard();
 });
-travelTo("human-home");
