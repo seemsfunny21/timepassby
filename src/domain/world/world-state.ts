@@ -13,6 +13,7 @@ export interface ActiveBattle {
   enemyHealth: number;
   heroHealth: number;
   startedAt: string;
+  source?: "fixed" | "lair" | "patrol";
 }
 
 export interface WorldState {
@@ -23,6 +24,8 @@ export interface WorldState {
   battle: ActiveBattle | null;
   heroHealth: number;
   lairCooldowns: Record<string, string>;
+  lairStates: Record<string, "active" | "sealed" | "destroyed" | "liberated">;
+  dynamicPatrol: { locationId: string; enemyId: string; expiresAt: string } | null;
   materials: Record<string, number>;
   gold: number;
 }
@@ -36,6 +39,8 @@ export function createWorldState(): WorldState {
     battle: null,
     heroHealth: 100,
     lairCooldowns: {},
+    lairStates: {},
+    dynamicPatrol: null,
     materials: {},
     gold: 0
   };
@@ -55,6 +60,8 @@ export function readWorldState(value: unknown): WorldState {
     battle: record.battle && typeof record.battle === "object" ? record.battle as ActiveBattle : null,
     heroHealth: typeof record.heroHealth === "number" && Number.isFinite(record.heroHealth) ? Math.max(0, Math.min(100, record.heroHealth)) : 100,
     lairCooldowns: record.lairCooldowns && typeof record.lairCooldowns === "object" ? record.lairCooldowns as Record<string, string> : {},
+    lairStates: record.lairStates && typeof record.lairStates === "object" ? record.lairStates as Record<string, "active" | "sealed" | "destroyed" | "liberated"> : {},
+    dynamicPatrol: record.dynamicPatrol && typeof record.dynamicPatrol === "object" ? record.dynamicPatrol as { locationId: string; enemyId: string; expiresAt: string } : null,
     materials: record.materials && typeof record.materials === "object" ? record.materials as Record<string, number> : {},
     gold: typeof record.gold === "number" && Number.isFinite(record.gold) ? Math.max(0, record.gold) : 0
   };
