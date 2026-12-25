@@ -86,7 +86,7 @@ export default function App() {
         } else {
           setCharacter(await getLocalCharacter(profileId) ?? null);
           setCharacterReady(true);
-          setBackupStatus("Η προσωπική πρόοδος ακολουθεί την επιβεβαιωμένη ομαδική κατάσταση του server.");
+          setBackupStatus("Η σύνδεση του ομαδικού κόσμου με τον server δεν έχει ολοκληρωθεί ακόμη.");
         }
         setStorageReady(true);
       } catch {
@@ -199,7 +199,7 @@ export default function App() {
           <p className="eyebrow">CHRONICLES OF A LIVING WORLD</p>
           <h1>Time By Pass</h1>
         </div>
-        <span className="mode-pill">{mode === "solo" ? "Solo · τοπική λειτουργία" : "Ομαδική λειτουργία"}</span>
+        <span className="mode-pill">{mode === "solo" ? "Solo · τοπική λειτουργία" : "Ομαδική · υπό σύνδεση"}</span>
       </header>
 
       <section className="welcome-panel">
@@ -207,7 +207,7 @@ export default function App() {
         <h2>Ο κόσμος περιμένει.</h2>
         <p className="intro-copy">
           Ένας ζωντανός κόσμος High Fantasy. Η προσωπική σου πρόοδος solo αποθηκεύεται
-          στη συσκευή σου, ενώ οι κοινές περιπέτειες επικυρώνονται από τον server.
+          στη συσκευή σου. Η ομαδική περιπέτεια θα ενεργοποιηθεί με την ολοκλήρωση της server υποδομής.
         </p>
       </section>
 
@@ -304,7 +304,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <p className="character-footnote">XP: {payloadNumber(character, "experience")} · Αποθήκευση: {mode === "solo" ? "Τοπική" : "Server"}</p>
+              <p className="character-footnote">XP: {payloadNumber(character, "experience")} · Αποθήκευση: {mode === "solo" ? "Τοπική" : "Ομαδική · υπό ανάπτυξη"}</p>
               <WorldMapPanel profileId={account!.profile.id} mode={mode} onCharacterChange={setCharacter} />
             </>
           ) : (
