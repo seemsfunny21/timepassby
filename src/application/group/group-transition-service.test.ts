@@ -73,15 +73,15 @@ describe("GroupTransitionService", () => {
       leaveGroup: vi.fn(async () => snapshot("solo"))
     });
 
-    await expect(service.joinGroup()).rejects.toThrow("temporary network failure");
-    expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "solo" });
+    await expect(service.joinGroup("profile-1")).rejects.toThrow("temporary network failure");
+    expect(await localDb.metadata.get("gameplay-mode:profile-1")).toMatchObject({ value: "solo" });
     expect(await localDb.soloEvents.count()).toBe(1);
 
-    await service.joinGroup();
+    await service.joinGroup("profile-1");
 
     expect(joinGroup).toHaveBeenCalledTimes(2);
     expect(joinGroup.mock.calls[0][0].idempotencyKey).toBe(joinGroup.mock.calls[1][0].idempotencyKey);
-    expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "group" });
+    expect(await localDb.metadata.get("gameplay-mode:profile-1")).toMatchObject({ value: "group" });
   });
 
   it("does not enter group mode when the server acknowledges an incomplete import", async () => {
@@ -90,8 +90,8 @@ describe("GroupTransitionService", () => {
       leaveGroup: vi.fn(async () => snapshot("solo"))
     });
 
-    await expect(service.joinGroup()).rejects.toThrow("complete, valid character import");
-    expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "solo" });
+    await expect(service.joinGroup("profile-1")).rejects.toThrow("complete, valid character import");
+    expect(await localDb.metadata.get("gameplay-mode:profile-1")).toMatchObject({ value: "solo" });
     expect(await localDb.soloEvents.count()).toBe(1);
   });
 
@@ -113,22 +113,22 @@ describe("GroupTransitionService", () => {
     await service.leaveGroup("profile-1");
 
     expect(leaveGroup).toHaveBeenCalledOnce();
-    expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "solo" });
-    expect(await localDb.metadata.get("group-membership")).toBeUndefined();
+    expect(await localDb.metadata.get("gameplay-mode:profile-1")).toMatchObject({ value: "solo" });
+    expect(await localDb.metadata.get("group-membership:profile-1")).toBeUndefined();
     expect(await localDb.characters.get(character.id)).toMatchObject({ mode: "solo", version: 9, payload: { level: 5, xp: 200 } });
   });
 
   it("does not resume solo mode if the server departure confirmation fails", async () => {
-    await localDb.metadata.put({ key: "gameplay-mode", value: "group" });
-    await localDb.metadata.put({ key: "group-membership", value: "membership-1" });
+    await localDb.metadata.put({ key: "gameplay-mode:profile-1", value: "group" });
+    await localDb.metadata.put({ key: "group-membership:profile-1", value: "membership-1" });
     await localDb.characters.put({ ...character, mode: "group", version: 8 });
     const service = new GroupTransitionService({
       joinGroup: vi.fn(async () => snapshot("group")),
       leaveGroup: vi.fn(async () => { throw new Error("server unavailable"); })
     });
 
-    await expect(service.leaveGroup()).rejects.toThrow("server unavailable");
-    expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "group" });
+    await expect(service.leaveGroup("profile-1")).rejects.toThrow("server unavailable");
+    expect(await localDb.metadata.get("gameplay-mode:profile-1")).toMatchObject({ value: "group" });
     expect(await localDb.metadata.get("group-transition-lock:profile-1")).toBeDefined();
   });
 });
