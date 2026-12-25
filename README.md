@@ -12,10 +12,11 @@
 - [AI Context Protocol](docs/AI-CONTEXT.md) — υποχρεωτική σειρά ανάγνωσης και έλεγχος συμβατότητας πριν από αλλαγές.
 - [Decision Log](docs/DECISIONS.md) — εγκεκριμένες αποφάσεις και ιστορικό αλλαγών.
 - [Local Persistence](docs/LOCAL-PERSISTENCE.md) — τι έχει υλοποιηθεί για solo saves, backups και group transitions.
+- [Character Onboarding](src/application/character/README.md) — αρχικός κατάλογος και δημιουργία χαρακτήρα.
 
 ## Current status
 
-Το repository βρίσκεται στη **Φάση 0 — Βάση έργου**. Έχει ξεκινήσει η αρχική υλοποίηση του client, της τοπικής αποθήκευσης, του ημερήσιου ρολογιού και του PWA shell. Έχουν προστεθεί η κοινή σύνδεση λογαριασμού, η ανεξάρτητη συμμετοχή Time By Pass και η αρχική Supabase υποδομή. Δεν έχει ξεκινήσει ακόμη το gameplay ή το ομαδικό backend.
+Το repository έχει περάσει από τη βάση έργου στο αρχικό στάδιο της **Φάσης 2 — Πρώτο playable vertical slice**. Υπάρχουν κοινή σύνδεση λογαριασμού, Time By Pass membership, δημιουργία ενός χαρακτήρα ανά λογαριασμό και account-scoped solo αποθήκευση. Δεν έχουν υλοποιηθεί ακόμη αποστολές, μάχες, ανταμοιβές ή το ομαδικό backend.
 
 ## Repository and data ownership
 
