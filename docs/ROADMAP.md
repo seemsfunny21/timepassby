@@ -118,3 +118,15 @@
 - [ ] Run ten-player concurrent attack and synchronization measurements.
 
 **Exit criteria:** local app-shell and read-model behavior is verified on desktop/mobile; queued commands survive restart; server results cannot be duplicated; cross-device recovery works. This foundation is required before broad gameplay implementation.
+
+
+## Approved client stack and solo/group persistence
+- [x] Select React + TypeScript + Vite.
+- [x] Select PWA/Service Worker + Cache API for app-shell/static asset caching.
+- [x] Select Dexie/IndexedDB for local persistence.
+- [x] Approve local-only persistence for solo actions/progression.
+- [x] Approve Supabase synchronization for group/shared actions.
+- [ ] Decide solo-to-group progression/item transfer policy and anti-cheat validation.
+- [ ] Define separate IndexedDB schemas/namespaces for solo-local and group-cached state.
+- [ ] Add network-spy tests proving solo actions make no Supabase requests.
+- [ ] Add server acknowledgement/idempotency tests for group actions.
