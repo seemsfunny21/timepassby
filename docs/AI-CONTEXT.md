@@ -58,3 +58,14 @@ Treat these as mandatory:
 - Use idempotency, entity versions, transactional server updates and explicit conflict handling.
 - Do not assume ten players means at most ten battle reports per hour.
 - Verify offline, reconnect, retry, account-switch and ten-player concurrency acceptance tests before claiming completion.
+
+
+## Solo and group data boundary
+
+- Solo-only gameplay and progression are device-local in IndexedDB and must not send routine writes to Supabase.
+- Group/shared gameplay changes are sent to Supabase and confirmed by server acknowledgement.
+- Explicitly classify each gameplay command as solo-local or group/shared.
+- Never let a solo-local action mutate shared group/world state.
+- Never treat local group-mode writes as authoritative.
+- The solo-to-group progression import policy is unresolved; do not invent or implement it without an approved decision.
+- For details and acceptance tests, read `docs/OFFLINE-FIRST-ARCHITECTURE.md`.
