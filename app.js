@@ -29,6 +29,8 @@ const locations = {
 const backdrop = document.getElementById("modal-backdrop");
 const content = document.getElementById("modal-content");
 const currentLocationLabel = document.getElementById("current-location");
+const mapCanvas = document.querySelector(".map-markers");
+const travelerToken = document.getElementById("traveler-token");
 let selectedEnemy = null;
 let currentLocation = null;
 let lastFocusedElement = null;
@@ -53,6 +55,14 @@ function travelTo(locationId) {
     point.classList.toggle("is-current", point.dataset.location === currentLocation);
     point.setAttribute("aria-current", point.dataset.location === currentLocation ? "location" : "false");
   });
+  const target = document.querySelector(`.map-point[data-location="${currentLocation}"]`);
+  if (target && mapCanvas && travelerToken) {
+    const targetRect = target.getBoundingClientRect();
+    const mapRect = mapCanvas.getBoundingClientRect();
+    travelerToken.style.left = `${targetRect.left - mapRect.left + targetRect.width / 2}px`;
+    travelerToken.style.top = `${targetRect.top - mapRect.top + targetRect.height / 2}px`;
+    travelerToken.hidden = false;
+  }
 }
 function showLocation(locationId) {
   const location = locations[locationId];
@@ -135,6 +145,7 @@ document.querySelectorAll(".map-point").forEach(point => {
   });
 });
 document.getElementById("open-profile").addEventListener("click", showProfile);
+window.addEventListener("resize", () => { if (currentLocation) travelTo(currentLocation); });
 document.getElementById("close-modal").addEventListener("click", closeCard);
 backdrop.addEventListener("click", event => { if (event.target === backdrop) closeCard(); });
 document.addEventListener("keydown", event => {
