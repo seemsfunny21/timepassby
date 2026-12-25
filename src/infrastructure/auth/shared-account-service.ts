@@ -114,6 +114,7 @@ export class SharedAccountService {
       lastName: input.lastName ?? ""
     });
     this.saveToken(result.profileToken);
+    await this.request("timepassby-account", { action: "activate" }, result.profileToken);
     return this.loadSession(result.profileToken);
   }
 
