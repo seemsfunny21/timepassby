@@ -97,6 +97,7 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
   const patrolCandidate = world?.dynamicPatrol;
   const patrol = isPatrolActive(patrolCandidate, new Date(clock)) ? patrolCandidate : null;
   const selectedEncounterId = selected?.encounterId ?? (patrol && patrol.locationId === selected?.id ? patrol.enemyId : undefined);
+  const previewEnemy = selectedEncounterId ? WORLD_ENEMIES[selectedEncounterId] : undefined;
   const selectedLairState = selected ? world?.lairStates[selected.id] : undefined;
   const cooldown = selected && world?.lairCooldowns[selected.id] ? new Date(world.lairCooldowns[selected.id]).getTime() - clock : 0;
   const isAdjacent = Boolean(currentConnections.find((connection) => connection.to === selectedId));
@@ -186,6 +187,17 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
           <p>{selected.description}</p>
           {selected.ambushChance !== undefined && selected.ambushChance > 0 && selected.id !== current?.id && (
             <p className="ambush-warning">Κίνδυνος ενέδρας στη διαδρομή: {Math.round(selected.ambushChance * 100)}%. Η μετακίνηση παραμένει δωρεάν, αλλά μπορεί να ξεκινήσει απρόσμενη μάχη.</p>
+          )}
+          {previewEnemy && !battle && (
+            <div className="encounter-preview">
+              <div><span>ΑΝΤΙΠΑΛΟΣ</span><strong>{previewEnemy.name}</strong><small>{previewEnemy.title}</small></div>
+              <div className="encounter-meta">
+                <span>Δυσκολία: {previewEnemy.maxHealth >= 80 ? "Υψηλή" : previewEnemy.maxHealth >= 40 ? "Μέτρια" : "Χαμηλή"}</span>
+                <span>Ζωή: {previewEnemy.maxHealth}</span>
+                <span>Επίθεση: {previewEnemy.attack}</span>
+              </div>
+              <p>Πιθανές ανταμοιβές: {previewEnemy.experience} XP · {previewEnemy.gold} χρυσός{previewEnemy.material ? ` · ${previewEnemy.material}` : ""}</p>
+            </div>
           )}
           {battle && enemy ? (
             <div className="battle-card">
