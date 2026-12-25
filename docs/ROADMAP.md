@@ -33,14 +33,32 @@
 - [x] Δημιουργία ενός τοπικού χαρακτήρα ανά κοινό profile.
 - [x] Αρχικό προφίλ, φυλή, κλάση και επτά ουδέτερα βασικά stats.
 - [x] Απομόνωση χαρακτήρα, action pool, mode και backup ανά account profile.
-- [x] Solo εξερεύνηση με κόστος μίας ημερήσιας κίνησης ανά βήμα και ξεκλείδωμα κοινού χάρτη στην 24η κίνηση.
-- [x] Πρώτη αρχική αποστολή «Το Κάλεσμα της Πύλης» με δύο objectives και πρόσβαση στον κοινό χάρτη ως μοναδική ανταμοιβή.
+- [x] Legacy prototype: solo διαδρομή 24 κινήσεων και αρχική αποστολή «Το Κάλεσμα της Πύλης» (διατηρείται για συμβατότητα, δεν αποτελεί πλέον τον εγκεκριμένο βασικό κύκλο).
+- [ ] Αντικατάσταση του legacy movement/action pool με το εγκεκριμένο μοντέλο D-011 χωρίς απώλεια παλιών saves.
+- [ ] Playable hybrid world map με διαδρομές, αποστάσεις, σημεία ενδιαφέροντος και timed travel.
+- [ ] Activity energy: προσωπικό απόθεμα και βασικές δραστηριότητες.
+- [ ] Shared group energy: ημερήσια βασική αναπλήρωση, ledger, earned energy και personal-energy fallback.
+- [ ] Inspectable encounters και fair ambush triggers.
+- [ ] Persistent lairs, dynamic patrols/rare spawns και lair cooldown/permanent transformations.
 - [ ] Ένας NPC εχθρός και μία card-based μάχη.
 - [ ] Server-side υπολογισμός αποτελέσματος.
 - [ ] XP, νομίσματα και inventory reward.
 - [ ] Ιστορικό ενεργειών και idempotency tests.
 
 **Έξοδος:** ένας παίκτης μπορεί να συνδεθεί, να παίξει μία μικρή αποστολή και να λάβει σωστά αποθηκευμένες ανταμοιβές.
+
+## Νέο εγκεκριμένο gameplay slice — D-011 (πριν από την επέκταση ομάδων)
+
+- [ ] Οριστικοποίηση αριθμητικών κανόνων travel time και activity energy.
+- [ ] Versioned world-map graph, routes, terrain και location interaction points.
+- [ ] Προσωπική solo-local μετακίνηση/ανακάλυψη με μη καταστροφική μετάβαση από το legacy journey.
+- [ ] Inspectable encounters και ambush rule engine.
+- [ ] Solo encounter/battle vertical slice με δραστηριότητες που χρεώνουν ενέργεια.
+- [ ] Shared group energy ledger και transactional spending/replenishment.
+- [ ] Dynamic enemy presence, lair cooldowns και permanent world-state transitions.
+- [ ] Tests για time calculations, energy accounting, idempotency, lair lifecycle, solo/group isolation και migration.
+
+**Έξοδος:** ο παίκτης περιηγείται σε πραγματικό χάρτη, ταξιδεύει βάσει διαδρομών/χρόνου και έχει ουσιαστικές δραστηριότητες με ελεγμένο ενεργειακό κόστος.
 
 ## Φάση 3 — Ομαδικό παιχνίδι
 - [ ] Invitations και αποδοχή/απόρριψη.
@@ -159,3 +177,8 @@
 - [x] Schedule one local-only backup at 23:50 Europe/Athens, retaining seven prior valid snapshots.
 - [x] Ensure overdue backup runs on next app launch and before subsequent solo mutations.
 - [x] Add unit tests for midnight, daylight-saving transitions, missed backup and duplicate backup prevention.
+
+
+## D-011 status note
+
+Η D-011 έχει εγκριθεί ως σχεδιαστική κατεύθυνση. Δεν έχουν υλοποιηθεί ακόμη ο νέος χάρτης, το timed travel, τα personal/group energy pools, τα encounter triggers ή ο κύκλος ζωής των φωλιών. Η παλιά 24-action διαδρομή παραμένει μόνο ως legacy prototype μέχρι να περάσει η νέα ροή τα acceptance tests.
