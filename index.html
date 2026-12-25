@@ -3,4 +3,22 @@
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#101216"/><meta name="description" content="Time By Pass — συνεργατικό High Fantasy RPG."/>
 <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg"/><title>Time By Pass</title>
-</head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+</head><body>
+<div id="root"><main style="max-width:760px;margin:12vh auto;padding:24px;color:#F2EEE5;font:16px/1.6 system-ui,sans-serif"><h1 style="color:#E8CC87">Time By Pass</h1><p>Η εφαρμογή φορτώνει…</p><p style="color:#B8B4AA">Αν αυτό το μήνυμα δεν αλλάξει, η εκκίνηση της εφαρμογής απέτυχε.</p></main></div>
+<script>
+(function () {
+  function showBootError(message) {
+    var root = document.getElementById("root");
+    if (!root) return;
+    root.innerHTML = '<main style="max-width:760px;margin:12vh auto;padding:24px;color:#F2EEE5;font:16px/1.6 system-ui,sans-serif;background:#191D23;border:1px solid #9C7B43;border-radius:14px"><h1 style="color:#E8CC87">Time By Pass — σφάλμα εκκίνησης</h1><p>Η σελίδα άνοιξε, αλλά η εφαρμογή δεν μπόρεσε να ξεκινήσει.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#F2B8A8;font-size:12px">' + String(message).replace(/[&<>]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}) + '</pre><p style="color:#B8B4AA">Στείλε αυτό το μήνυμα για να εντοπίσουμε το πρόβλημα.</p></main>';
+  }
+  window.addEventListener("error", function (event) {
+    showBootError(event.message || (event.target && (event.target.src || event.target.href)) || "Άγνωστο σφάλμα φόρτωσης");
+  }, true);
+  window.addEventListener("unhandledrejection", function (event) {
+    showBootError(event.reason && (event.reason.stack || event.reason.message) || event.reason || "Αποτυχία ασύγχρονης εκκίνησης");
+  });
+})();
+</script>
+<script type="module" src="/src/main.tsx"></script>
+</body></html>
