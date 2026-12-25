@@ -689,3 +689,185 @@ button:focus-visible, input:focus-visible {
 /* Layering: keep map interactions above the atmospheric map tint. */
 .world-shade { z-index: 0; }
 .map-markers { z-index: 1; }
+
+
+/* =========================================================
+   ILLUSTRATED GAME ART LAYER
+   Remote free-use art, displayed as cropped sprite portraits.
+   Gameplay logic, map image and marker coordinates are untouched.
+   ========================================================= */
+:root {
+  --portrait-sheet: url("https://cdn.getassetpack.com/images/8055d1c6ad15624ce50e8cab12eeeae6.webp");
+  --rpg-icon-sheet: url("https://cdn.getassetpack.com/images/565f240cf5accd20c44edd10526ddda2.webp");
+  --enemy-sheet: url("https://img.itch.zone/aW1nLzMzNTk4MjQxLnBuZw%3D%3D/original/65tQnI.png");
+}
+.portrait-art {
+  display:block; flex:0 0 auto; background-image:var(--portrait-sheet);
+  background-repeat:no-repeat; background-size:630px 480px;
+  border:1px solid rgba(198,218,244,.55); background-color:#101a2b;
+  box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 0 18px rgba(94,161,218,.12);
+  image-rendering:auto;
+}
+.portrait-dwarf { background-position:-375px -300px; }
+.portrait-elf { background-position:-120px -18px; }
+.portrait-human { background-position:-250px -18px; }
+.portrait-orc { background-position:-250px -300px; }
+.rail-hero .portrait-art {
+  width:44px;height:44px;border-radius:12px;background-size:630px 480px;
+}
+.race-choice-portrait {
+  width:68px;height:76px;border-radius:10px;background-size:630px 480px;
+}
+.profile-portrait {
+  width:112px;height:128px;border-radius:14px;background-size:630px 480px;
+}
+.race-avatar {
+  width:100%;height:190px;aspect-ratio:auto;border:0;border-bottom:1px solid rgba(124,174,222,.24);
+  border-radius:0;background-size:630px 480px;
+}
+.race-card {
+  position:relative;border-color:rgba(116,164,212,.35);
+  background:linear-gradient(160deg,rgba(24,43,65,.95),rgba(9,16,27,.98));
+  box-shadow:0 14px 34px rgba(0,0,0,.32);
+}
+.race-card::after {
+  content:"";position:absolute;inset:0 0 auto;height:190px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,10,18,.02) 45%,rgba(5,10,18,.78));
+}
+.race-copy {position:relative;z-index:1;padding:13px 14px 15px}
+.race-copy strong {font-size:16px;letter-spacing:.02em}
+.race-copy span {font-size:11px;color:#b8cce1}
+.race-copy small {font-size:11px;line-height:1.5;color:#d4dfeb}
+.race-choice {
+  border-color:rgba(107,164,218,.32);
+  background:linear-gradient(145deg,rgba(29,48,70,.8),rgba(11,19,32,.92));
+  box-shadow:inset 0 1px rgba(255,255,255,.04);
+}
+.race-choice:hover {transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.3),0 0 0 1px rgba(100,185,244,.2)}
+.profile-heading {
+  padding:13px;border:1px solid rgba(112,164,215,.3);border-radius:16px;
+  background:linear-gradient(115deg,rgba(36,61,89,.72),rgba(12,21,35,.92));
+}
+.profile-heading>div:last-child {min-width:0}
+.enemy-art {
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  height:210px;margin:16px 0 18px;overflow:hidden;
+  border:1px solid rgba(123,163,204,.42);border-radius:16px;
+  background:
+    radial-gradient(ellipse at 50% 70%,rgba(83,143,194,.24),transparent 58%),
+    linear-gradient(135deg,rgba(28,48,71,.95),rgba(7,13,23,.98));
+  box-shadow:inset 0 0 45px rgba(0,0,0,.56),0 14px 32px rgba(0,0,0,.28);
+}
+.enemy-art::before,.enemy-art::after {content:"";position:absolute;pointer-events:none}
+.enemy-art::before {
+  inset:10px;border:1px solid rgba(202,169,112,.18);border-radius:11px;
+  background:linear-gradient(135deg,rgba(255,255,255,.035),transparent 40%);
+}
+.enemy-art::after {
+  inset:auto 12% 0;height:1px;background:linear-gradient(90deg,transparent,rgba(130,190,235,.55),transparent);
+}
+.enemy-portrait {
+  position:relative;z-index:1;display:block;width:132px;height:132px;
+  background-image:var(--enemy-sheet);background-repeat:no-repeat;background-size:960px 240px;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.58));
+  border-radius:12px;
+}
+.enemy-portrait-wolf {
+  width:150px;height:150px;background-image:var(--rpg-icon-sheet);
+  background-size:349px 349px;background-position:-125px -95px;
+}
+.enemy-portrait-ogre {background-position:-420px -150px}
+.enemy-portrait-wraith {background-position:-520px -150px}
+.enemy-portrait-captain {background-position:-320px -150px}
+.enemy-portrait-beast {background-position:-720px -150px}
+.enemy-portrait-chieftain {background-position:-620px -150px}
+.enemy-art-wolf .enemy-portrait {transform:scale(1.05)}
+.enemy-art-ogre {background-color:#1d1621;background-image:radial-gradient(ellipse at 50% 55%,rgba(158,75,170,.26),transparent 55%),linear-gradient(135deg,#261a31,#080d16)}
+.enemy-art-wraith {background-image:radial-gradient(ellipse at 50% 55%,rgba(85,139,203,.3),transparent 58%),linear-gradient(135deg,#15283d,#080d16)}
+.enemy-art-captain {background-image:radial-gradient(ellipse at 50% 55%,rgba(180,105,68,.28),transparent 58%),linear-gradient(135deg,#34251e,#080d16)}
+.enemy-art-beast {background-image:radial-gradient(ellipse at 50% 55%,rgba(70,170,126,.25),transparent 58%),linear-gradient(135deg,#142c28,#080d16)}
+.enemy-art-chieftain {height:245px;background-image:radial-gradient(ellipse at 50% 55%,rgba(186,79,67,.3),transparent 58%),linear-gradient(135deg,#301a20,#080d16)}
+.map-creature {
+  display:block;width:100%;height:100%;border-radius:50%;
+  background-image:var(--enemy-sheet);background-repeat:no-repeat;background-size:480px 120px;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.85));
+}
+.map-creature-wolf {background-image:var(--rpg-icon-sheet);background-size:175px 175px;background-position:-62px -47px}
+.map-creature-ogre {background-position:-210px -75px}
+.map-creature-wraith {background-position:-260px -75px}
+.map-creature-captain {background-position:-160px -75px}
+.map-creature-beast {background-position:-360px -75px}
+.enemy-marker {overflow:hidden;padding:0;border:2px solid rgba(133,180,222,.62);background:#101b2c;box-shadow:0 7px 20px rgba(0,0,0,.58),0 0 18px rgba(87,153,210,.16)}
+.enemy-marker.enemy-4 {border-color:rgba(225,181,111,.8)}
+.enemy-marker:hover {transform:translateY(-3px) scale(1.08);box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 20px rgba(100,185,244,.3)}
+.enemy-marker span {width:100%;height:100%;filter:none}
+.item-icon.item-art,.skill-art {
+  flex:0 0 auto;display:block;width:48px;height:48px;border:0;border-radius:11px;
+  background-image:var(--rpg-icon-sheet);background-repeat:no-repeat;background-size:349px 349px;
+  box-shadow:inset 0 0 0 1px rgba(193,215,238,.18),0 5px 13px rgba(0,0,0,.3);
+}
+.item-icon.item-art {width:52px;height:52px}
+.item-art-sword {background-position:-52px -52px}
+.item-art-potion {background-position:-52px -190px}
+.item-art-shield {background-position:-145px -215px}
+.item-art-axe {background-position:-240px -50px}
+.skill-art-0 {background-position:-52px -52px}
+.skill-art-1 {background-position:-145px -215px}
+.skill-art-2 {background-position:-240px -50px}
+.skill-art-3 {background-position:-52px -190px}
+.skill-art-4 {background-position:-145px -215px}
+.skill-art-5 {background-position:-52px -52px}
+.skill-row {display:flex;align-items:center;gap:12px}
+.skill-row .skill-art {width:44px;height:44px;border-radius:10px}
+.skill-row>span {min-width:0}
+.inventory-row {
+  border-color:rgba(111,160,209,.25);
+  background:linear-gradient(110deg,rgba(30,48,70,.6),rgba(10,18,30,.8));
+}
+.event-glyph {
+  background:linear-gradient(145deg,rgba(64,115,157,.35),rgba(16,28,44,.95));
+  border-color:rgba(110,166,218,.35);box-shadow:inset 0 0 14px rgba(91,163,220,.15);
+}
+.game-card {
+  width:min(100%,620px);padding:30px;
+  border:1px solid rgba(124,172,218,.45);
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(70,124,176,.2),transparent 42%),
+    linear-gradient(145deg,rgba(15,26,42,.985),rgba(7,13,23,.99));
+  box-shadow:0 32px 90px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.055),inset 0 0 0 1px rgba(255,255,255,.018);
+}
+.game-card::before {
+  content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid rgba(213,174,108,.14);border-radius:12px;
+}
+.card-title {font-size:27px;letter-spacing:-.025em;text-shadow:0 3px 22px rgba(88,158,218,.2)}
+.card-subtitle {font-size:13px;line-height:1.55;color:#aabed3}
+.info-tile {
+  border-color:rgba(113,163,211,.25);
+  background:linear-gradient(145deg,rgba(34,54,78,.58),rgba(12,21,34,.72));
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.info-tile strong {font-size:16px;color:#f0f6ff}
+.card-section h3 {color:#8fc9f4;letter-spacing:.02em}
+.card-section p {color:#bac9d9}
+.action-button {
+  border-color:rgba(244,199,124,.8);
+  background:linear-gradient(180deg,#f3cc86,#c9944c);
+  box-shadow:0 7px 18px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.35);
+  transition:transform .18s,filter .18s,box-shadow .18s;
+}
+.action-button:hover {transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.action-button.secondary {
+  border-color:rgba(113,166,216,.45);color:#dbeaf8;
+  background:linear-gradient(180deg,rgba(42,67,94,.7),rgba(15,27,43,.9));
+}
+.result-status {background:linear-gradient(110deg,rgba(61,117,157,.2),rgba(16,28,44,.7));border-color:rgba(119,173,221,.35)}
+@media(max-width:600px) {
+  .game-card {padding:24px 17px}
+  .enemy-art {height:174px}
+  .enemy-portrait {width:108px;height:108px}
+  .enemy-portrait-wolf {width:122px;height:122px}
+  .race-avatar {height:148px}
+  .profile-portrait {width:88px;height:108px}
+  .race-choice-portrait {width:50px;height:62px}
+  .skill-row .skill-art {width:38px;height:38px}
+}
