@@ -1,6 +1,7 @@
 import type { CharacterSave } from "../../domain/character/local-save-types";
 import { refreshActivityEnergy, type ActivityEnergy } from "../../domain/actions/activity-energy";
 import { getTravelMinutes, getWorldLocation, WORLD_ENEMIES } from "../../domain/world/world-map";
+import { getDynamicPatrol, isPatrolActive } from "../../domain/world/dynamic-threats";
 import { readActivityEnergy, readWorldState, type WorldState } from "../../domain/world/world-state";
 import { getGameplayMode, getLocalCharacter, saveSoloMutation } from "../../infrastructure/local/solo-save-service";
 
@@ -32,7 +33,7 @@ export async function getSoloWorldSnapshot(profileId: string, now = new Date()):
   const energy = refreshActivityEnergy(readActivityEnergy(character.payload.activityEnergy), now);
   return {
     character,
-    world: readWorldState(character.payload.worldState),
+    world: { ...readWorldState(character.payload.worldState), dynamicPatrol: getDynamicPatrol(now) },
     energy,
     now: now.toISOString()
   };
@@ -118,22 +119,30 @@ export async function beginSoloEncounter(profileId: string, now = new Date()): P
   if (world.travel) throw new Error("Πρέπει πρώτα να ολοκληρωθεί το ταξίδι.");
   if (world.battle) throw new Error("Υπάρχει ήδη ενεργή μάχη.");
   const location = getWorldLocation(world.currentLocationId);
-  if (!location?.encounterId) throw new Error("Δεν υπάρχει γνωστή εχθρική παρουσία σε αυτή την τοποθεσία.");
+  if (!location) throw new Error("Η τοποθεσία δεν υπάρχει.");
+  const patrol = getDynamicPatrol(now);
+  const activePatrol = isPatrolActive(patrol, now) && patrol.locationId === location.id ? patrol : null;
+  const enemyId = activePatrol?.enemyId ?? location.encounterId;
+  if (!enemyId) throw new Error("Δεν υπάρχει γνωστή εχθρική παρουσία σε αυτή την τοποθεσία.");
+  if (location.kind === "lair" && world.lairStates[location.id] && world.lairStates[location.id] !== "active") {
+    throw new Error("Αυτή η φωλιά έχει μετασχηματιστεί μόνιμα και δεν φιλοξενεί πλέον εχθρούς.");
+  }
   const cooldown = world.lairCooldowns[location.id];
   if (cooldown && new Date(cooldown).getTime() > now.getTime()) {
     throw new Error("Η περιοχή ανασυντάσσεται. Η απειλή θα επιστρέψει αργότερα.");
   }
-  const enemy = WORLD_ENEMIES[location.encounterId];
+  const enemy = WORLD_ENEMIES[enemyId];
   if (!enemy) throw new Error("Δεν βρέθηκαν δεδομένα για αυτή τη συνάντηση.");
   const battle = {
     locationId: location.id,
     enemyId: enemy.id,
     enemyHealth: enemy.maxHealth,
     heroHealth: world.heroHealth,
-    startedAt: now.toISOString()
+    startedAt: now.toISOString(),
+    source: activePatrol ? "patrol" as const : location.kind === "lair" ? "lair" as const : "fixed" as const
   };
   const saved = await commitWorldMutation({
-    character, world: { ...world, battle }, type: "combat.started",
+    character, world: { ...world, dynamicPatrol: patrol, battle }, type: "combat.started",
     payload: { locationId: location.id, enemyId: enemy.id },
     energyCost: 2, now
   });
@@ -172,14 +181,16 @@ export async function attackSoloEncounter(profileId: string, now = new Date()): 
     outcome = "victory";
     rewardExperience = enemy.experience;
     rewardGold = enemy.gold;
-    const cooldownMinutes = getWorldLocation(battle.locationId)?.kind === "lair" ? 30 : 10;
+    const source = battle.source ?? "fixed";
+    const cooldownMinutes = source === "lair" ? 30 : 10;
     nextWorld = {
       ...world,
       battle: null,
       heroHealth: battle.heroHealth,
       gold: world.gold + rewardGold,
       materials: enemy.material ? { ...world.materials, [enemy.material]: (world.materials[enemy.material] ?? 0) + 1 } : world.materials,
-      lairCooldowns: { ...world.lairCooldowns, [battle.locationId]: new Date(now.getTime() + cooldownMinutes * 60_000).toISOString() }
+      dynamicPatrol: source === "patrol" ? null : world.dynamicPatrol,
+      lairCooldowns: source === "patrol" ? world.lairCooldowns : { ...world.lairCooldowns, [battle.locationId]: new Date(now.getTime() + cooldownMinutes * 60_000).toISOString() }
     };
     message = `Νίκη! Κέρδισες ${rewardExperience} XP και ${rewardGold} χρυσό.`;
   } else {
@@ -234,8 +245,34 @@ export async function exploreSoloLocation(profileId: string, now = new Date()): 
 async function getSoloWorldSnapshotFromCharacter(character: CharacterSave, now: Date): Promise<SoloWorldSnapshot> {
   return {
     character,
-    world: readWorldState(character.payload.worldState),
+    world: { ...readWorldState(character.payload.worldState), dynamicPatrol: getDynamicPatrol(now) },
     energy: refreshActivityEnergy(readActivityEnergy(character.payload.activityEnergy), now),
     now: now.toISOString()
   };
+}
+
+export async function transformSoloLair(profileId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+  const character = await currentCharacter(profileId);
+  const world = readWorldState(character.payload.worldState);
+  const location = getWorldLocation(world.currentLocationId);
+  if (!location || location.kind !== "lair") throw new Error("Δεν βρίσκεσαι σε φωλιά εχθρών.");
+  if (world.travel || world.battle) throw new Error("Δεν μπορείς να μετασχηματίσεις τη φωλιά κατά τη διάρκεια ταξιδιού ή μάχης.");
+  if (world.lairStates[location.id] && world.lairStates[location.id] !== "active") throw new Error("Η φωλιά έχει ήδη μετασχηματιστεί.");
+  const material = "Κυνόδοντας άλφα";
+  if ((world.materials[material] ?? 0) < 1) throw new Error("Χρειάζεσαι έναν Κυνόδοντα άλφα για να σφραγίσεις τη φωλιά.");
+  const materials = { ...world.materials, [material]: world.materials[material] - 1 };
+  const lairCooldowns = { ...world.lairCooldowns };
+  delete lairCooldowns[location.id];
+  const nextWorld: WorldState = {
+    ...world,
+    materials,
+    lairCooldowns,
+    lairStates: { ...world.lairStates, [location.id]: "sealed" }
+  };
+  const saved = await commitWorldMutation({
+    character, world: nextWorld, type: "world.lair.sealed",
+    payload: { locationId: location.id, material, transformation: "sealed" },
+    energyCost: 2, now
+  });
+  return getSoloWorldSnapshotFromCharacter(saved, now);
 }
