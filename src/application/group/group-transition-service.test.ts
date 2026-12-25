@@ -43,7 +43,7 @@ describe("GroupTransitionService", () => {
     await localDb.open();
     await localDb.characters.put(character);
     await localDb.soloEvents.put(event);
-    await localDb.metadata.put({ key: "gameplay-mode", value: "solo" });
+    await localDb.metadata.put({ key: "gameplay-mode:profile-1", value: "solo" });
   });
 
   it("activates group mode only after the server confirms the full local event sequence", async () => {
@@ -51,12 +51,12 @@ describe("GroupTransitionService", () => {
     const leaveGroup = vi.fn(async (_request: GroupLeaveRequest) => snapshot("solo"));
     const service = new GroupTransitionService({ joinGroup, leaveGroup });
 
-    await service.joinGroup();
+    await service.joinGroup("profile-1");
 
     expect(joinGroup).toHaveBeenCalledOnce();
     expect(joinGroup.mock.calls[0][0].events).toEqual([event]);
-    expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "group" });
-    expect(await localDb.metadata.get("group-membership")).toMatchObject({ value: "membership-1" });
+    expect(await localDb.metadata.get("gameplay-mode:profile-1")).toMatchObject({ value: "group" });
+    expect(await localDb.metadata.get("group-membership:profile-1")).toMatchObject({ value: "membership-1" });
     expect(await localDb.soloEvents.count()).toBe(0);
     expect(await localDb.characters.get(character.id)).toMatchObject({ mode: "group", version: 4 });
   });
@@ -96,8 +96,8 @@ describe("GroupTransitionService", () => {
   });
 
   it("resumes local solo saving only after the final server snapshot on departure", async () => {
-    await localDb.metadata.put({ key: "gameplay-mode", value: "group" });
-    await localDb.metadata.put({ key: "group-membership", value: "membership-1" });
+    await localDb.metadata.put({ key: "gameplay-mode:profile-1", value: "group" });
+    await localDb.metadata.put({ key: "group-membership:profile-1", value: "membership-1" });
     await localDb.characters.put({ ...character, mode: "group", version: 8 });
 
     const finalSnapshot: GroupCharacterSnapshot = {
@@ -110,7 +110,7 @@ describe("GroupTransitionService", () => {
       leaveGroup
     });
 
-    await service.leaveGroup();
+    await service.leaveGroup("profile-1");
 
     expect(leaveGroup).toHaveBeenCalledOnce();
     expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "solo" });
@@ -129,6 +129,6 @@ describe("GroupTransitionService", () => {
 
     await expect(service.leaveGroup()).rejects.toThrow("server unavailable");
     expect(await localDb.metadata.get("gameplay-mode")).toMatchObject({ value: "group" });
-    expect(await localDb.metadata.get("group-transition-lock")).toBeDefined();
+    expect(await localDb.metadata.get("group-transition-lock:profile-1")).toBeDefined();
   });
 });
