@@ -209,9 +209,7 @@ export async function attackSoloEncounter(profileId: string, now = new Date()): 
       dynamicPatrol: source === "patrol" ? null : world.dynamicPatrol,
       lairCooldowns: source === "patrol" ? world.lairCooldowns : { ...world.lairCooldowns, [battle.locationId]: new Date(now.getTime() + cooldownMinutes * 60_000).toISOString() }
     };
-    message = progression.levelsGained > 0
-      ? `Νίκη! Κέρδισες ${rewardExperience} XP, ${rewardGold} χρυσό και ανέβηκες στο επίπεδο ${progression.level}.`
-      : `Νίκη! Κέρδισες ${rewardExperience} XP και ${rewardGold} χρυσό.`;
+    message = `Νίκη! Κέρδισες ${rewardExperience} XP και ${rewardGold} χρυσό.`;
   } else {
     enemyDamage = enemy.attack;
     const heroHealth = Math.max(0, battle.heroHealth - enemyDamage);
@@ -229,6 +227,9 @@ export async function attackSoloEncounter(profileId: string, now = new Date()): 
     Number(character.payload.level ?? 1),
     rewardExperience
   );
+  if (outcome === "victory" && progression.levelsGained > 0) {
+    message = `Νίκη! Κέρδισες ${rewardExperience} XP, ${rewardGold} χρυσό και ανέβηκες στο επίπεδο ${progression.level}.`;
+  }
   const nextPayload = { ...character.payload, experience: progression.experience, level: progression.level };
   const saved = await saveSoloMutation({
     character: { ...character, payload: { ...nextPayload, worldState: jsonValue(nextWorld) } },
