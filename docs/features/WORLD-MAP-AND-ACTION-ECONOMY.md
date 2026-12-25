@@ -126,12 +126,15 @@ These are deliberately provisional tuning values so the first playable loop can 
 - Personal activity energy: 12 per Athens calendar day; no carry-over.
 - Starting an encounter: 2 energy once per battle; combat rounds do not add further energy cost.
 - Searching/gathering at a location: 1 energy.
+- Resting at a safe settlement to restore the hero to 100 health: 1 energy.
+- Experience: 100 XP per level in the current playtest progression rule.
 - Travel: currently 1–3 minutes per route edge in the starter region; never spends activity energy.
 - Ordinary fixed encounter cooldown: 10 minutes; lair cooldown: 30 minutes.
 - Dynamic patrols: deterministic 20-minute windows with a 32% spawn chance, to prevent refresh-based rerolls.
 - Route ambush chance: 8% on the Amber Road and 16% on the Stone Bridge; the destination warns the player before travel. Ambushes are rolled when travel starts and are persisted in the travel record.
 - Defeat: the hero retreats to the Homeland with 40/100 health; no inventory or currency is removed.
 - A defeated Alpha Wolf grants one Alpha Fang; spending one fang and 2 energy permanently seals the Wolf Den.
+- Inspectable encounter cards show enemy identity, title, estimated difficulty, health, attack and reward preview before engagement.
 
 ## 12. Current implementation boundary
 
