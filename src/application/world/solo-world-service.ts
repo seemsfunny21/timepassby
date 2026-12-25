@@ -1,6 +1,5 @@
 import type { CharacterSave } from "../../domain/character/local-save-types";
 import { refreshActivityEnergy, type ActivityEnergy } from "../../domain/actions/activity-energy";
-import { getAthensDayKey } from "../../domain/time/athens-clock";
 import { getTravelMinutes, getWorldLocation, WORLD_ENEMIES } from "../../domain/world/world-map";
 import { readActivityEnergy, readWorldState, type WorldState } from "../../domain/world/world-state";
 import { getGameplayMode, getLocalCharacter, saveSoloMutation } from "../../infrastructure/local/solo-save-service";
