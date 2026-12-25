@@ -6,6 +6,7 @@ import {
   exploreSoloLocation,
   getSoloWorldSnapshot,
   transformSoloLair,
+  restSoloHero,
   startSoloTravel,
   type SoloWorldSnapshot
 } from "../application/world/solo-world-service";
@@ -250,6 +251,11 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
               {selected.id === current?.id && selected.kind === "lair" && selectedLairState !== "sealed" && (world?.materials["Κυνόδοντας άλφα"] ?? 0) > 0 && (
                 <button className="secondary-action" type="button" onClick={() => void act(() => transformSoloLair(profileId), "Η φωλιά σφραγίστηκε μόνιμα. Η αλλαγή καταγράφηκε στον κόσμο σου.")} disabled={busy || isTraveling || (snapshot?.energy.remaining ?? 0) < 2}>
                   Σφράγισε μόνιμα τη φωλιά · 2 ενέργεια
+                </button>
+              )}
+              {selected.id === current?.id && selected.safe && (world?.heroHealth ?? 100) < 100 && (
+                <button className="secondary-action" type="button" onClick={() => void act(() => restSoloHero(profileId), "Αναπαύθηκες και η ζωή σου αποκαταστάθηκε πλήρως.")} disabled={busy || isTraveling || (snapshot?.energy.remaining ?? 0) < 1}>
+                  Ανάπαυση και αποκατάσταση ζωής · 1 ενέργεια
                 </button>
               )}
               {selected.id === current?.id && selectedLairState === "sealed" && <p className="safe-note">Η φωλιά έχει σφραγιστεί. Δεν θα αναγεννήσει εχθρούς.</p>}
