@@ -2,6 +2,11 @@
 
 Πρωτότυπο High Fantasy RPG με τον χάρτη ως κεντρική οθόνη και τις πληροφορίες/ενέργειες οργανωμένες σε κάρτες.
 
+## Τεκμηρίωση
+- [Game Design](docs/GAME_DESIGN.md): συμφωνημένοι κανόνες και στόχοι παιχνιδιού.
+- [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md): offline-first, τοπικά δεδομένα και multiplayer αρχιτεκτονική.
+- [Versioned Content](content/README.md): οργάνωση περιεχομένου.
+
 ## Αρχεία εφαρμογής
 - `index.html`: βασικό περίβλημα και σημεία αλληλεπίδρασης του χάρτη.
 - `style.css`: **μοναδικό κεντρικό stylesheet** και κοινό design system.
