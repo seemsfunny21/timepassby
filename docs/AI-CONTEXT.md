@@ -1,0 +1,45 @@
+# AI Project Context Protocol
+
+This file is the entry point for any AI assistant or developer agent working on Time By Pass.
+
+## Mandatory reading order
+
+1. `README.md` — project status and entry points.
+2. `docs/MASTER-DESIGN.md` — approved gameplay rules and product intent.
+3. `docs/ARCHITECTURE.md` — technical boundaries, data ownership and security.
+4. `docs/DEVELOPMENT-CONVENTIONS.md` — repository, CSS and documentation rules.
+5. `docs/DESIGN-SYSTEM.md` — required for any visual/UI work.
+6. `docs/DECISIONS.md` — approved decisions, rationale and superseded rules.
+7. The relevant feature specification and its code/tests/migrations.
+
+Read only the relevant feature documents and code in depth after loading the project-wide constraints. Re-open current repository files on each new task; do not rely only on chat memory or an earlier snapshot.
+
+## Non-negotiable project constraints
+
+- One canonical shared stylesheet at `src/styles/main.css`; no independent feature/component stylesheets or scattered inline styling without an approved ADR.
+- GitHub stores source, static assets, versioned rules/content/configuration, migrations, tests and Markdown.
+- Supabase stores dynamic player data, private data, mutable shared world state and transactional runtime records.
+- Never store secrets, credentials, tokens or private runtime records in Git.
+- Every meaningful folder/feature has Markdown documentation.
+- Update documentation and tests with implementation changes.
+- Preserve approved game rules and identify conflicts before coding.
+- Server-side rules remain authoritative. AI cannot directly bypass validation, authorization, RLS or economy/combat logic.
+- Do not claim code, migrations or tests exist unless verified in the repository or by an actual test run.
+
+## Conflict resolution
+
+If two documents or code paths disagree:
+1. Identify the exact conflicting sources.
+2. Determine whether one decision is explicitly superseded in `DECISIONS.md`.
+3. If not, stop before implementation and ask for a decision or present a minimal proposal.
+4. Once resolved, update the authoritative documents and decision log in the same change.
+
+## Required completion report
+
+For every implementation task, report:
+- Files created/changed.
+- User-visible behavior or system behavior changed.
+- Database/migration impact, if any.
+- Tests actually run and their results.
+- Known limitations and unverified assumptions.
+- Relevant commit reference.
