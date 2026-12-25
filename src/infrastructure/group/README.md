@@ -1,17 +1,21 @@
 # Group synchronization boundary
 
-This folder will contain the authenticated Supabase gateway for group commands.
+The application-level join/leave protocol lives in
+src/application/group/group-transition-service.ts. The HTTP adapter in
+supabase-group-gateway.ts sends authenticated requests to the two planned
+Supabase Edge Function endpoints:
+- timepassby-group-join
+- timepassby-group-leave
 
-The application-level transition protocol is defined in
-src/application/group/group-transition-service.ts. It deliberately depends on
-an injected GroupSyncGateway so no client can silently treat local data as
-server-confirmed.
+The adapter requires a user access-token provider and a publishable API key.
+Never pass a service-role or secret key to the browser.
 
-The concrete gateway and its server-side transactional functions are not wired
-yet. They require a dedicated Time By Pass backend decision, the correct
-identity/session contract, database schema, RLS policies and deployed Edge
-Functions. Do not point this code at an existing Zelda or Voltes production
+The Edge Functions, database schema, RLS policies and identity/session
+integration are not deployed yet. They require a dedicated Time By Pass backend
+decision. Do not point this adapter at an existing Zelda or Voltes production
 project by assumption.
 
-A join must return a validated personal-character snapshot and membership ID.
-A leave must return the final authoritative personal-character snapshot.
+A join is complete only after the server confirms the full local event sequence,
+character snapshot and membership ID. A leave is complete only after the server
+returns the final authoritative personal-character snapshot. Network failures
+retain the same local idempotency key so the exact command can be retried.
