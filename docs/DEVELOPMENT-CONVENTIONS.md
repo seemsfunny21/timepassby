@@ -96,3 +96,10 @@ Every gameplay feature must declare whether its actions are:
 - **Group/shared:** server command to Supabase, authoritative validation/commit, then local cache update after acknowledgement.
 
 A feature may contain both action types, but each command must be explicitly classified. Solo-local actions must not mutate shared state. Group/shared actions must never be confirmed from a local-only write. Use the same character across both modes and implement join/leave transitions only according to D-008: validated server import before joining, final acknowledged server snapshot before resuming solo saves, idempotency and version checks throughout.
+
+
+## 9. Daily action clock and backup timing
+- Keep the fixed daily action reset in the domain layer, independent from UI components.
+- Use `Europe/Athens` calendar-day calculations and test both winter/summer offsets and DST boundaries.
+- Run the local backup before solo mutations whenever its 23:50 deadline has passed and its day-key snapshot is missing.
+- Backup writes must be transactional and retain previous recovery points; never overwrite the only valid backup.
