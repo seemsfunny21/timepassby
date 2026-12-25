@@ -36,6 +36,9 @@ export class SupabaseGroupGateway implements GroupSyncGateway {
     if (!response.ok) {
       throw new Error(responseBody?.error ?? "The group synchronization request failed.");
     }
+    if (!responseBody || typeof responseBody !== "object") {
+      throw new Error("The group server returned an invalid response.");
+    }
     return responseBody as unknown as T;
   }
 
