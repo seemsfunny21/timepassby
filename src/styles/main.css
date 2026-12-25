@@ -403,3 +403,11 @@ h1 { margin-bottom: 0; font-family: Georgia, serif; font-size: 23px; font-weight
 .safe-note { margin:10px 0 0!important; padding:10px 12px; border-left:2px solid #82a96f; background:rgba(120,166,112,.08); color:#b8d5a9!important; font-size:11px; }
 
 .ambush-warning { margin:0 0 12px!important; padding:9px 11px; border-left:2px solid #c47b59; background:rgba(196,123,89,.09); color:#d9a68d!important; font-size:11px!important; }
+
+.encounter-preview { display:grid; gap:9px; margin:12px 0; padding:13px; border:1px solid rgba(183,104,75,.32); border-radius:9px; background:rgba(66,35,30,.14); }
+.encounter-preview>div:first-child>span { display:block; color:#d99a7e; font-size:9px; letter-spacing:.12em; }
+.encounter-preview>div:first-child>strong { display:block; margin-top:4px; color:var(--text-primary); font:500 19px Georgia,serif; }
+.encounter-preview>div:first-child>small { display:block; margin-top:3px; color:var(--text-muted); font-size:10px; }
+.encounter-meta { display:flex; flex-wrap:wrap; gap:7px; }
+.encounter-meta span { padding:5px 8px; border:1px solid var(--line-subtle); border-radius:99px; color:var(--text-secondary); font-size:9px; }
+.encounter-preview p { margin:0!important; color:var(--gold-bright)!important; font-size:10px!important; }
