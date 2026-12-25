@@ -2,7 +2,7 @@
 
 **Status:** Approved design baseline (D-011)  
 **Scope:** Hybrid world-map navigation, travel time, solo/group activity energy, enemy encounters and lair lifecycle.  
-**Implementation status:** Specification only. The map, travel simulation, energy economy and encounter gameplay are not yet implemented.
+**Implementation status:** The first solo-local playable slice is implemented in the repository: an 8-location route graph, timed travel, a daily activity-energy pool, location exploration, combat rounds, rewards, deterministic dynamic patrols, route ambushes and permanent solo lair sealing. Shared group energy is currently a tested domain ledger only; the server-authoritative group world and energy service are not yet deployed.
 
 ## 1. Product intent
 
@@ -117,3 +117,27 @@ The former 24-move onboarding route and its movement-action pool are legacy prot
 - D-006 / D-008: Solo-local and group-shared persistence boundary.
 - D-009: Legacy 24-movement-action pool, superseded for gameplay by D-011.
 - D-011: Hybrid map, timed travel, activity energy, group reserve and dynamic encounter/lair rules.
+
+
+## 11. v0.4 solo playtest defaults
+
+These are deliberately provisional tuning values so the first playable loop can be exercised. They are not final balance commitments and should be adjusted from playtest evidence.
+
+- Personal activity energy: 12 per Athens calendar day; no carry-over.
+- Starting an encounter: 2 energy once per battle; combat rounds do not add further energy cost.
+- Searching/gathering at a location: 1 energy.
+- Travel: currently 1–3 minutes per route edge in the starter region; never spends activity energy.
+- Ordinary fixed encounter cooldown: 10 minutes; lair cooldown: 30 minutes.
+- Dynamic patrols: deterministic 20-minute windows with a 32% spawn chance, to prevent refresh-based rerolls.
+- Route ambush chance: 8% on the Amber Road and 16% on the Stone Bridge; the destination warns the player before travel. Ambushes are rolled when travel starts and are persisted in the travel record.
+- Defeat: the hero retreats to the Homeland with 40/100 health; no inventory or currency is removed.
+- A defeated Alpha Wolf grants one Alpha Fang; spending one fang and 2 energy permanently seals the Wolf Den.
+
+## 12. Current implementation boundary
+
+- Solo state is stored in the existing profile-scoped IndexedDB character payload and event history.
+- Energy spending and the associated solo character mutation are committed together.
+- The old 24-action records remain untouched for backup compatibility; the new world panel does not consume them.
+- Group energy rules have pure, tested ledger operations, but no team table, transaction endpoint, shared map mutation, or live group UI is connected yet.
+- Dynamic patrols are deterministic for each 20-minute time window in the solo prototype. Shared-world patrol simulation remains a backend task.
+- Permanent lair sealing currently exists for the starter Wolf Den; the generic quest-driven transformation system remains future work.
