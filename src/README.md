@@ -1,7 +1,8 @@
 # Source code map
 
-- App.tsx: minimal application shell and local persistence initialization.
+- App.tsx: account-aware application shell, character onboarding and local persistence lifecycle.
 - domain/: pure game rules, types, reset clocks and backup policy.
+- application/character/: local character creation use case.
 - application/: use cases that coordinate domain rules and infrastructure.
 - infrastructure/local/: Dexie schema, local save, daily action and backup services.
 - infrastructure/group/: future authenticated server gateway; see its README.
