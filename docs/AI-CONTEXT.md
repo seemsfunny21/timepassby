@@ -69,3 +69,10 @@ Treat these as mandatory:
 - Never treat local group-mode writes as authoritative.
 - One character and one continuous progression track apply in both modes; follow D-008 for joining/leaving a group.\n- Solo saves and nightly recovery snapshots remain local-only; group changes require server acknowledgement.\n- Never activate group membership before the server validates and commits the local character import. Never resume solo writes after departure until the final server snapshot is received.
 - For details and acceptance tests, read `docs/OFFLINE-FIRST-ARCHITECTURE.md`.
+
+
+## Daily action clock (D-009)
+- The movement pool is 24 actions and refills to 24 at 00:00 in `Europe/Athens`.
+- Unused actions do not carry over. Do not implement a rolling 24-hour or per-action hourly refill.
+- The solo backup deadline is 23:50 `Europe/Athens`.
+- Use the IANA timezone database via `Intl.DateTimeFormat`; never hardcode UTC+2/UTC+3 offsets.
