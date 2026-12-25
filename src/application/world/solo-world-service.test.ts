@@ -4,6 +4,7 @@ import { createLocalCharacter } from "../character/create-local-character";
 import { localDb } from "../../infrastructure/local/database";
 import { attackSoloEncounter, beginSoloEncounter, completeSoloTravel, getSoloWorldSnapshot, restSoloHero, startSoloTravel } from "./solo-world-service";
 import { createWorldState } from "../../domain/world/world-state";
+import type { CharacterSave } from "../../domain/character/local-save-types";
 
 describe("solo world gameplay", () => {
   beforeEach(async () => {
@@ -103,7 +104,7 @@ describe("solo world gameplay", () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     const character = await createLocalCharacter({ profileId:"world-7", name:"Arion", raceId:"human", classId:"warrior", now });
     const world = { ...createWorldState(), heroHealth:40 };
-    await localDb.characters.put({ ...character, version:character.version + 1, payload:{ ...character.payload, worldState:world } });
+    await localDb.characters.put({ ...character, version:character.version + 1, payload:{ ...character.payload, worldState:world as unknown as CharacterSave["payload"][string] } });
     const rested = await restSoloHero("world-7", now);
     expect(rested.world.heroHealth).toBe(100);
     expect(rested.energy.remaining).toBe(11);
