@@ -72,3 +72,19 @@
 - Δεν γίνεται αυτόματη σύνδεση μέσω Google/Apple εκτός αν αποφασιστεί αργότερα.
 - Δεν μοιράζονται χαρακτήρες, αντικείμενα, νομίσματα ή πρόοδος μεταξύ Zelda και Time By Pass.
 - Δεν γίνεται αλλαγή του Zelda production authentication χωρίς ξεχωριστό migration plan και δοκιμές.
+
+
+## 9. Τεχνικό checkpoint πριν από κοινή αυθεντικοποίηση
+
+Η σχεδιαστική απόφαση για κοινό Supabase project και κοινή ταυτότητα έχει εγκριθεί. Η τεχνική μέθοδος σύνδεσης όμως δεν έχει ακόμη επιβεβαιωθεί.
+
+Το υπάρχον Zelda περιγράφεται ότι χρησιμοποιεί custom account endpoint και δικά του player/session tokens. Δεν επιτρέπεται να θεωρηθεί ότι αυτά τα tokens είναι Supabase Auth JWTs ή ότι γίνονται δεκτά από Edge Functions με `verify_jwt`.
+
+Πριν υλοποιηθεί κοινό auth adapter απαιτείται επιθεώρηση του υπάρχοντος Zelda authentication code και του σωστού production project:
+- ακριβής μορφή access/refresh tokens και τρόπος επικύρωσής τους,
+- αν το project χρησιμοποιεί Supabase Auth ή custom token issuer,
+- αν τα tokens υπογράφονται από Supabase JWT signing keys και αν υποστηρίζουν RLS μέσω `auth.uid()`,
+- ασφαλής σύνδεση του υπάρχοντος account ID με το κοινό identity ID,
+- migration/rollback plan χωρίς αλλαγή ή διακοπή του Zelda login.
+
+Μέχρι τότε, ο Time By Pass client κρατά το auth provider ως injected interface. Δεν γίνεται deploy Edge Function που υποθέτει μη επιβεβαιωμένο token contract και δεν αλλάζει το Zelda production authentication.
