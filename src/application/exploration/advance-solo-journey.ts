@@ -1,6 +1,7 @@
 import type { CharacterSave } from "../../domain/character/local-save-types";
 import {
   COMMON_MAP_UNLOCK_AT,
+  getJourneyLocation,
   getJourneyRevealAtMove,
   type JourneyLocation
 } from "../../domain/exploration/journey-route";
@@ -101,12 +102,7 @@ export async function advanceSoloJourney(
   return {
     character,
     movesCompleted,
-    currentLocation: revealedLocation ?? {
-      id: currentLocationId,
-      name: currentLocationId === "homeland" ? "Η Πατρίδα" : currentLocationId,
-      description: "",
-      revealAtMove: 0
-    },
+    currentLocation: getJourneyLocation(currentLocationId),
     revealedLocation,
     commonMapUnlocked
   };
