@@ -73,3 +73,55 @@ function validateConfig(config: GroupEnergyConfig): void {
   if (!Number.isInteger(config.capacity) || config.capacity <= 0) throw new RangeError("Η χωρητικότητα της ομάδας πρέπει να είναι θετική.");
   if (!Number.isInteger(config.dailyBaseline) || config.dailyBaseline < 0) throw new RangeError("Η ημερήσια αναπλήρωση δεν μπορεί να είναι αρνητική.");
 }
+
+export interface PersonalEnergyContribution {
+  memberId: string;
+  available: number;
+}
+
+export interface GroupActivityPayment {
+  ledger: GroupEnergyLedger;
+  groupEnergySpent: number;
+  personalDeductions: Array<{ memberId: string; amount: number }>;
+}
+
+export function payForGroupActivity(
+  current: GroupEnergyLedger,
+  cost: number,
+  actionId: string,
+  personalContributions: PersonalEnergyContribution[],
+  now: Date
+): GroupActivityPayment {
+  if (!Number.isInteger(cost) || cost <= 0) throw new RangeError("Το κόστος της ομαδικής δραστηριότητας πρέπει να είναι θετικό.");
+  if (!actionId) throw new Error("Απαιτείται αναγνωριστικό ομαδικής ενέργειας.");
+  if (current.entries.some((entry) => entry.id === actionId)) {
+    return { ledger: current, groupEnergySpent: 0, personalDeductions: [] };
+  }
+  const groupEnergySpent = Math.min(current.balance, cost);
+  let shortfall = cost - groupEnergySpent;
+  const personalDeductions: Array<{ memberId: string; amount: number }> = [];
+  const seen = new Set<string>();
+  for (const contribution of personalContributions) {
+    if (!contribution.memberId || seen.has(contribution.memberId)) throw new Error("Κάθε μέλος μπορεί να συνεισφέρει μία φορά ανά ενέργεια.");
+    seen.add(contribution.memberId);
+    if (!Number.isInteger(contribution.available) || contribution.available < 0) throw new RangeError("Το προσωπικό απόθεμα ενέργειας δεν είναι έγκυρο.");
+    if (shortfall <= 0) break;
+    const amount = Math.min(shortfall, contribution.available);
+    if (amount > 0) {
+      personalDeductions.push({ memberId: contribution.memberId, amount });
+      shortfall -= amount;
+    }
+  }
+  if (shortfall > 0) throw new Error("Δεν επαρκεί η ομαδική και η συνεισφερόμενη προσωπική ενέργεια.");
+  const ledger = groupEnergySpent > 0
+    ? applyGroupEnergyEntry(current, {
+        id: actionId,
+        kind: "spent",
+        amount: groupEnergySpent,
+        memberId: null,
+        reason: "Ομαδική δραστηριότητα",
+        createdAt: now.toISOString()
+      })
+    : current;
+  return { ledger, groupEnergySpent, personalDeductions };
+}
