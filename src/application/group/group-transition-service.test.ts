@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { localDb } from "../../infrastructure/local/database";
 import type { CharacterSave, GroupCharacterSnapshot, SoloEvent } from "../../domain/character/local-save-types";
-import { GroupTransitionService, type GroupJoinRequest, type GroupLeaveRequest, type GroupSyncGateway } from "./group-transition-service";
+import { GroupTransitionService, type GroupJoinRequest, type GroupLeaveRequest } from "./group-transition-service";
 
 const character: CharacterSave = {
   id: "character-1",
@@ -100,10 +100,11 @@ describe("GroupTransitionService", () => {
     await localDb.metadata.put({ key: "group-membership", value: "membership-1" });
     await localDb.characters.put({ ...character, mode: "group", version: 8 });
 
-    const leaveGroup = vi.fn(async (_request: GroupLeaveRequest) => ({
+    const finalSnapshot: GroupCharacterSnapshot = {
       ...snapshot("solo", "membership-1", 9, 1),
       character: { ...character, mode: "solo", version: 9, payload: { level: 5, xp: 200 } }
-    }));
+    };
+    const leaveGroup = vi.fn(async (_request: GroupLeaveRequest) => finalSnapshot);
     const service = new GroupTransitionService({
       joinGroup: vi.fn(async () => snapshot("group")),
       leaveGroup
