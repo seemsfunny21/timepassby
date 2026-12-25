@@ -313,3 +313,10 @@ The backup is a local recovery point, not a cloud backup. IndexedDB data and its
 The daily action pool holds up to 24 moves and refills to 24 at 00:00 `Europe/Athens`; unused moves do not carry over. The nightly local backup is scheduled for 23:50 `Europe/Athens`. Both rules use the IANA timezone database so daylight-saving transitions do not shift the local reset time.
 
 See [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md) for the full transition protocol and acceptance tests.
+
+
+## 11. Εκκρεμές τεχνικό contract κοινής αυθεντικοποίησης
+
+Η κοινή χρήση Supabase project και identity είναι εγκεκριμένη, αλλά το υπάρχον Zelda περιγράφεται ότι χρησιμοποιεί custom account endpoint και player/session tokens. Δεν έχει επιβεβαιωθεί ότι τα tokens είναι Supabase Auth JWTs ή ότι υποστηρίζουν απευθείας Edge Function JWT verification και RLS `auth.uid()`.
+
+Πριν από οποιοδήποτε hosted schema/function deployment πρέπει να επιθεωρηθούν ο Zelda auth issuer, τα token claims/signature/expiry, το project ID και ο τρόπος σύνδεσης identity. Το Time By Pass δεν επιτρέπεται να υποθέσει ότι ένα Zelda token είναι έγκυρο Supabase JWT. Ο client gateway παραμένει injectable μέχρι να εγκριθεί και να δοκιμαστεί το πραγματικό contract.
