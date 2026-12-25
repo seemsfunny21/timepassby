@@ -18,3 +18,9 @@ solo mutation timestamps and backups use separate profile namespaces. The
 Dexie v2 upgrade migrates the previous single-profile keys and backup records
 to the profile ID on the latest existing character. Never query a character or
 backup globally when a profile ID is available.
+
+## Durable command outbox
+
+`command-outbox-service.ts` persists versioned command envelopes before transmission, claims due work with an expiring lease, retries temporary transport failures using bounded exponential backoff with jitter, preserves the same idempotency key across attempts, records definitive server rejections, and only allows cancellation before the first submission. Acknowledged commands are removed.
+
+This is the durable local queue primitive only: no authenticated network sender or server command endpoint is connected yet, so queued commands are not gameplay confirmations. Dexie v3 scopes outbox records by profile ID and keeps legacy unscoped rows rejected under `legacy-unscoped` rather than exposing them to an arbitrary account.
