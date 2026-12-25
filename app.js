@@ -245,4 +245,11 @@ window.addEventListener("resize",()=>{if(currentLocation)travelTo(currentLocatio
 regenEnergy();updateHud();
 if(hero()){if(state.location)travelTo(state.location);else travelTo(currentRace().home);}else showCreate();
 
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {})); }
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+      .then(registration => registration.update())
+      .catch(() => {});
+  });
+}
