@@ -48,6 +48,12 @@ export async function createLocalCharacter(input: CreateLocalCharacterInput): Pr
       ring: null,
       amulet: null
     },
+    journey: {
+      movesCompleted: 0,
+      currentLocationId: "homeland",
+      discoveredLocationIds: ["homeland"],
+      commonMapUnlocked: false
+    },
     createdAt
   };
 
