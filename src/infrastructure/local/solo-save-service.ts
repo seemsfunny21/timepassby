@@ -33,32 +33,58 @@ export async function saveSoloMutation(input: {
   const now = input.now ?? new Date();
   await ensureNightlyBackup(now);
 
-  return localDb.transaction("rw", localDb.characters, localDb.soloEvents, localDb.metadata, localDb.dailyActions, async () => {
-    const mode = await localDb.metadata.get(MODE_KEY);
-    const lock = await localDb.metadata.get(TRANSITION_LOCK_KEY);
-    if (mode?.value === "group" || lock?.value) throw new SoloModeUnavailableError();
+  return localDb.transaction(
+    "rw",
+    localDb.characters,
+    localDb.soloEvents,
+    localDb.metadata,
+    localDb.dailyActions,
+    async () => {
+      const duplicate = await localDb.soloEvents.get(input.event.id);
+      if (duplicate) {
+        const saved = await localDb.characters.get(input.character.id);
+        if (saved) return saved;
+      }
 
-    if (input.actionCost && input.actionCost > 0) {
-      const storedPool = await localDb.dailyActions.get(ACTION_POOL_KEY);
-      const pool = refreshDailyActionPool(storedPool?.value, now);
-      const nextPool = spendDailyActions(pool, input.actionCost, now);
-      await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: nextPool });
+      const mode = await localDb.metadata.get(MODE_KEY);
+      const lock = await localDb.metadata.get(TRANSITION_LOCK_KEY);
+      if (mode?.value === "group" || lock?.value) throw new SoloModeUnavailableError();
+
+      const current = await localDb.characters.get(input.character.id);
+      if (current && current.version > input.character.version) {
+        throw new Error("The local character save is newer than the submitted mutation.");
+      }
+
+      if (input.actionCost && input.actionCost > 0) {
+        const storedPool = await localDb.dailyActions.get(ACTION_POOL_KEY);
+        const pool = refreshDailyActionPool(storedPool?.value, now);
+        const nextPool = spendDailyActions(pool, input.actionCost, now);
+        await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: nextPool });
+      }
+
+      const previousEvents = await localDb.soloEvents
+        .where("characterId")
+        .equals(input.character.id)
+        .sortBy("sequence");
+      const sequence = (previousEvents.at(-1)?.sequence ?? 0) + 1;
+      const character: CharacterSave = {
+        ...input.character,
+        version: Math.max(input.character.version, current?.version ?? 0) + 1,
+        mode: "solo",
+        updatedAt: now.toISOString()
+      };
+      const event: SoloEvent = {
+        ...input.event,
+        sequence,
+        createdAt: now.toISOString(),
+        dayKey: getAthensDayKey(now)
+      };
+
+      await localDb.characters.put(character);
+      await localDb.soloEvents.put(event);
+      await localDb.metadata.put({ key: "last-solo-mutation-at", value: now.toISOString() });
+      await localDb.metadata.put({ key: MODE_KEY, value: "solo" });
+      return character;
     }
-
-    const previousEvents = await localDb.soloEvents.where("characterId").equals(input.character.id).sortBy("sequence");
-    const sequence = (previousEvents.at(-1)?.sequence ?? 0) + 1;
-    const character: CharacterSave = { ...input.character, mode: "solo", updatedAt: now.toISOString() };
-    const event: SoloEvent = {
-      ...input.event,
-      sequence,
-      createdAt: now.toISOString(),
-      dayKey: getAthensDayKey(now)
-    };
-
-    await localDb.characters.put(character);
-    await localDb.soloEvents.put(event);
-    await localDb.metadata.put({ key: "last-solo-mutation-at", value: now.toISOString() });
-    await localDb.metadata.put({ key: MODE_KEY, value: "solo" });
-    return character;
-  });
+  );
 }
