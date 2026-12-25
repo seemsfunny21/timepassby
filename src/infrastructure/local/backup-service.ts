@@ -1,5 +1,5 @@
 import type { LocalBackup } from "../../domain/character/local-save-types";
-import { refreshDailyActionPool } from "../../domain/actions/daily-actions";
+import { createDailyActionPool, refreshDailyActionPool } from "../../domain/actions/daily-actions";
 import { getBackupTargetDayKey, trimBackupHistory } from "../../domain/backup/backup-policy";
 import { getNextNightlyBackupTime, getAthensDayKey } from "../../domain/time/athens-clock";
 import { localDb } from "./database";
@@ -49,7 +49,14 @@ export async function ensureNightlyBackup(now = new Date()): Promise<{ created: 
 
       const events = await localDb.soloEvents.where("characterId").equals(character.id).sortBy("sequence");
       const storedPool = await localDb.dailyActions.get(ACTION_POOL_KEY);
-      const dailyActions = refreshDailyActionPool(storedPool?.value, now);
+      const todayKey = getAthensDayKey(now);
+      // A catch-up snapshot for yesterday must preserve yesterday's stored pool.
+      // A snapshot scheduled for today must include today's refreshed pool.
+      const dailyActions = storedPool?.value
+        ? (targetDayKey === todayKey
+          ? refreshDailyActionPool(storedPool.value, now)
+          : storedPool.value)
+        : createDailyActionPool(now);
       await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: dailyActions });
 
       const createdAt = now.toISOString();
