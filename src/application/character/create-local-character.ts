@@ -56,7 +56,7 @@ export async function createLocalCharacter(input: CreateLocalCharacterInput): Pr
     profileId,
     version: 0,
     mode: "solo",
-    payload: profile,
+    payload: profile as unknown as CharacterSave["payload"],
     updatedAt: createdAt
   };
 
