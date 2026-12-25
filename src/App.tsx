@@ -203,10 +203,10 @@ export default function App() {
       setCharacter(result.character);
       setPool(await ensureDailyActionPool(account.profile.id));
       setJourneyMessage(
-        result.revealedLocation
-          ? "Ανακαλύφθηκε νέα τοποθεσία: " + result.revealedLocation.name
-          : result.commonMapUnlocked
-            ? "Ο κοινός χάρτης ξεκλειδώθηκε."
+        result.commonMapUnlocked
+          ? "Η πύλη άνοιξε. Καταγράφηκε η πρόσβαση στον κοινό χάρτη."
+          : result.revealedLocation
+            ? "Ανακαλύφθηκε νέα τοποθεσία: " + result.revealedLocation.name
             : "Η εξερεύνηση συνεχίζεται. Κάθε τέταρτη κίνηση αποκαλύπτει νέο τόπο."
       );
     } catch (error) {
@@ -360,7 +360,7 @@ export default function App() {
                   <progress className="journey-progress" max={COMMON_MAP_UNLOCK_AT} value={Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} />
                   <p className="journey-location"><span>Τρέχουσα τοποθεσία</span><strong>{journeyView.currentLocation.name}</strong></p>
                   <p className="journey-description">{journeyView.commonMapUnlocked
-                    ? "Η πύλη άνοιξε. Η πρόσβαση στον κοινό χάρτη είναι πλέον διαθέσιμη."
+                    ? "Η πύλη άνοιξε και καταγράφηκε το δικαίωμα πρόσβασης στον κοινό χάρτη. Η προβολή του χάρτη θα προστεθεί στο επόμενο στάδιο."
                     : journeyView.currentLocation.description + " Χρειάζονται " + (COMMON_MAP_UNLOCK_AT - journeyView.movesCompleted) + " ακόμη κινήσεις για να ανοίξει ο κοινός χάρτης."}</p>
                   {!journeyView.commonMapUnlocked && (
                     <button className="gold-button journey-button" type="button" onClick={continueJourney} disabled={journeyBusy || mode !== "solo" || !pool || pool.remaining < 1}>
