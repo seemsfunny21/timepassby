@@ -114,7 +114,8 @@
 - [x] Select browser framework and verify desktop/mobile Service Worker support.
 - [x] Define initial Dexie/IndexedDB schema for local character, events, backups, daily actions, group cache and outbox.
 - [x] Configure PWA Service Worker precache, app-shell navigation fallback and outdated-cache cleanup.
-- [ ] Define authenticated command outbox, idempotency and retry behavior.
+- [ ] Define authenticated command outbox sender and server acknowledgement contract.
+- [x] Implement profile-scoped durable local command envelopes, idempotency-key retention, lease-based claiming, retry backoff and explicit rejection state (local queue only).
 - [ ] Define server acknowledgements, entity versions and conflict UX.
 - [ ] Implement server-authoritative combat command and compact battle report.
 - [ ] Test offline startup, queued commands, reconnect and lost responses.
