@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { localDb } from "./database";
+import { localDb, type PendingCommandRecord } from "./database";
 import { CommandOutboxService } from "./command-outbox-service";
 import { CommandSyncService, type CommandSyncGateway } from "./command-sync-service";
 
@@ -24,7 +24,7 @@ describe("CommandSyncService", () => {
   it("applies authoritative accepted results before removing their commands", async () => {
     const command = await outbox.enqueue({ profileId: "profile-1", type: "group.attack", payload: { enemyId: "e1" } });
     const gateway: CommandSyncGateway = {
-      submit: vi.fn(async (commands) => commands.map((item) => ({
+      submit: vi.fn(async (commands: PendingCommandRecord[]) => commands.map((item: PendingCommandRecord) => ({
         idempotencyKey: item.id,
         status: "accepted" as const,
         response: { enemyHp: 72, serverVersion: 8 }
