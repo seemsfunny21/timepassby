@@ -70,12 +70,18 @@ async function beginOrResumeTransition(
 }
 
 async function commitServerSnapshot(snapshot: GroupCharacterSnapshot, mode: "solo" | "group"): Promise<void> {
-  await localDb.transaction("rw", localDb.characters, localDb.metadata, async () => {
+  await localDb.transaction("rw", localDb.characters, localDb.soloEvents, localDb.metadata, async () => {
     const character = { ...snapshot.character, mode, version: snapshot.serverVersion };
     await localDb.characters.put(character);
+    if (mode === "group") {
+      await localDb.soloEvents.where("characterId").equals(character.id)
+        .and((event) => event.sequence <= snapshot.acceptedEventSequence).delete();
+      await localDb.metadata.put({ key: MEMBERSHIP_KEY, value: snapshot.membershipId });
+    } else {
+      await localDb.soloEvents.where("characterId").equals(character.id).delete();
+      await localDb.metadata.delete(MEMBERSHIP_KEY);
+    }
     await localDb.metadata.put({ key: MODE_KEY, value: mode });
-    if (mode === "group") await localDb.metadata.put({ key: MEMBERSHIP_KEY, value: snapshot.membershipId });
-    else await localDb.metadata.delete(MEMBERSHIP_KEY);
     await localDb.metadata.delete(TRANSITION_LOCK_KEY);
   });
 }
