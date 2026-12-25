@@ -81,6 +81,11 @@ export class CommandSyncService {
         summary.rejected += 1;
         continue;
       }
+      if (result.status !== "accepted") {
+        await this.outbox.releaseForRetry(profileId, command.id, "The server returned an unknown command status.");
+        summary.retryScheduled += 1;
+        continue;
+      }
 
       try {
         await this.applyAccepted(command, result);
