@@ -28,3 +28,8 @@
 - Persistent, event-driven world simulation.
 - Card-based presentation with static artwork and text.
 - Security, auditability and idempotent operations from the beginning.
+
+
+## Offline-first architecture
+
+The desktop and mobile clients are designed to work from local cached assets and IndexedDB read models, with a durable command outbox and server-authoritative synchronization. See [Offline-First Architecture](docs/OFFLINE-FIRST-ARCHITECTURE.md). This is an approved design direction, not yet an implemented feature.
