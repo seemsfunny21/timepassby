@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ensureDailyActionPool } from "./infrastructure/local/daily-action-service";
+import { ensureDailyActionPool, startDailyActionResetScheduler } from "./infrastructure/local/daily-action-service";
 import { ensureNightlyBackup, startNightlyBackupScheduler } from "./infrastructure/local/backup-service";
 import type { DailyActionPool } from "./domain/actions/daily-actions";
 
@@ -30,7 +30,10 @@ export default function App() {
     };
 
     void refresh();
-    const stopScheduler = startNightlyBackupScheduler(() => { void refresh(); });
+    const stopBackupScheduler = startNightlyBackupScheduler(() => { void refresh(); });
+    const stopActionScheduler = startDailyActionResetScheduler((nextPool) => {
+      if (active) setPool(nextPool);
+    });
     const onVisibility = () => {
       if (document.visibilityState === "visible") void refresh();
     };
@@ -38,7 +41,8 @@ export default function App() {
 
     return () => {
       active = false;
-      stopScheduler();
+      stopBackupScheduler();
+      stopActionScheduler();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
