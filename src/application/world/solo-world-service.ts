@@ -198,7 +198,7 @@ export async function attackSoloEncounter(profileId: string, now = new Date()): 
     const heroHealth = Math.max(0, battle.heroHealth - enemyDamage);
     if (heroHealth <= 0) {
       outcome = "defeat";
-      nextWorld = { ...world, battle: null, heroHealth: 40 };
+      nextWorld = { ...world, battle: null, currentLocationId: "homeland", heroHealth: 40 };
       message = "Ηττήθηκες και υποχώρησες στην Πατρίδα με 40 ζωή. Δεν χάθηκαν αντικείμενα.";
     } else {
       nextWorld = { ...world, battle: { ...battle, enemyHealth, heroHealth }, heroHealth };
