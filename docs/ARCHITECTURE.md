@@ -310,6 +310,6 @@ The server cannot cryptographically prove a history of actions that were generat
 
 The backup is a local recovery point, not a cloud backup. IndexedDB data and its snapshots can still be lost if site data/browser profile is cleared or the device is lost. Portable export/restore is not included in this decision.
 
-The backup schedule is relative to the action-renewal deadline but does not decide whether the 24-hour action system uses a fixed daily reset or a rolling renewal window; that timing rule remains open.
+The daily action pool holds up to 24 moves and refills to 24 at 00:00 `Europe/Athens`; unused moves do not carry over. The nightly local backup is scheduled for 23:50 `Europe/Athens`. Both rules use the IANA timezone database so daylight-saving transitions do not shift the local reset time.
 
 See [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md) for the full transition protocol and acceptance tests.
