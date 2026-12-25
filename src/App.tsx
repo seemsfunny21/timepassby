@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { ensureDailyActionPool, startDailyActionResetScheduler } from "./infrastructure/local/daily-action-service";
+import { getGameplayMode } from "./infrastructure/local/solo-save-service";
 import { ensureNightlyBackup, startNightlyBackupScheduler } from "./infrastructure/local/backup-service";
 import type { DailyActionPool } from "./domain/actions/daily-actions";
 
 export default function App() {
   const [pool, setPool] = useState<DailyActionPool | null>(null);
+  const [mode, setMode] = useState<"solo" | "group">("solo");
   const [backupStatus, setBackupStatus] = useState("Έλεγχος τοπικής αποθήκευσης…");
   const [storageReady, setStorageReady] = useState(false);
 
@@ -12,15 +14,23 @@ export default function App() {
     let active = true;
     const refresh = async () => {
       try {
-        const currentPool = await ensureDailyActionPool();
-        const backup = await ensureNightlyBackup();
+        const currentMode = await getGameplayMode();
         if (!active) return;
-        setPool(currentPool);
-        setBackupStatus(
-          backup.created
-            ? "Δημιουργήθηκε τοπικό αντίγραφο ασφαλείας."
-            : "Η τοπική αποθήκευση είναι ενημερωμένη."
-        );
+        setMode(currentMode);
+        if (currentMode === "solo") {
+          const currentPool = await ensureDailyActionPool();
+          const backup = await ensureNightlyBackup();
+          if (!active) return;
+          setPool(currentPool);
+          setBackupStatus(
+            backup.created
+              ? "Δημιουργήθηκε τοπικό αντίγραφο ασφαλείας."
+              : "Η τοπική αποθήκευση είναι ενημερωμένη."
+          );
+        } else {
+          setPool(null);
+          setBackupStatus("Η προσωπική πρόοδος ακολουθεί την επιβεβαιωμένη ομαδική κατάσταση του server.");
+        }
         setStorageReady(true);
       } catch {
         if (!active) return;
@@ -55,7 +65,7 @@ export default function App() {
           <p className="eyebrow">CHRONICLES OF A LIVING WORLD</p>
           <h1>Time By Pass</h1>
         </div>
-        <span className="mode-pill">Solo · τοπική λειτουργία</span>
+        <span className="mode-pill">{mode === "solo" ? "Solo · τοπική λειτουργία" : "Ομαδική λειτουργία"}</span>
       </header>
 
       <section className="welcome-panel">
@@ -70,8 +80,8 @@ export default function App() {
       <section className="status-grid" aria-live="polite">
         <article className="status-card">
           <span className="card-label">Ημερήσιες κινήσεις</span>
-          <strong className="action-count">{pool ? pool.remaining : "—"}<small> / 24</small></strong>
-          <p>Πλήρης ανανέωση στις 00:00 · Europe/Athens</p>
+          <strong className="action-count">{mode === "solo" && pool ? pool.remaining : "—"}<small> / 24</small></strong>
+          <p>{mode === "solo" ? "Πλήρης ανανέωση στις 00:00 · Europe/Athens" : "Επιβεβαιώνεται από τον server"}</p>
         </article>
         <article className="status-card">
           <span className="card-label">Τοπικό αντίγραφο</span>
