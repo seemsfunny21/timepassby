@@ -1,6 +1,8 @@
 import { getAthensDayKey } from "../../domain/time/athens-clock";
 import type { CharacterSave, SoloEvent } from "../../domain/character/local-save-types";
 import { refreshDailyActionPool, spendDailyActions } from "../../domain/actions/daily-actions";
+import { refreshActivityEnergy, spendActivityEnergy } from "../../domain/actions/activity-energy";
+import { readActivityEnergy } from "../../domain/world/world-state";
 import { ensureNightlyBackup } from "./backup-service";
 import { localDb } from "./database";
 
@@ -43,6 +45,7 @@ export async function saveSoloMutation(input: {
   character: CharacterSave;
   event: Omit<SoloEvent, "sequence" | "createdAt" | "dayKey">;
   actionCost?: number;
+  activityEnergyCost?: number;
   requireNoExistingCharacter?: boolean;
   now?: Date;
 }): Promise<CharacterSave> {
@@ -54,6 +57,9 @@ export async function saveSoloMutation(input: {
   }
   if (input.actionCost !== undefined && (!Number.isInteger(input.actionCost) || input.actionCost < 0)) {
     throw new RangeError("Action cost must be a non-negative integer.");
+  }
+  if (input.activityEnergyCost !== undefined && (!Number.isInteger(input.activityEnergyCost) || input.activityEnergyCost < 0)) {
+    throw new RangeError("Activity energy cost must be a non-negative integer.");
   }
   await ensureNightlyBackup(profileId, now);
 
@@ -95,6 +101,14 @@ export async function saveSoloMutation(input: {
         await localDb.dailyActions.put({ key, value: nextPool });
       }
 
+      let nextPayload = input.character.payload;
+      if (input.activityEnergyCost && input.activityEnergyCost > 0) {
+        const savedEnergy = readActivityEnergy(current?.payload.activityEnergy ?? input.character.payload.activityEnergy);
+        const refreshedEnergy = refreshActivityEnergy(savedEnergy, now);
+        const nextEnergy = spendActivityEnergy(refreshedEnergy, input.activityEnergyCost, now);
+        nextPayload = { ...input.character.payload, activityEnergy: nextEnergy as unknown as CharacterSave["payload"][string] };
+      }
+
       const previousEvents = await localDb.soloEvents
         .where("characterId")
         .equals(input.character.id)
@@ -102,6 +116,7 @@ export async function saveSoloMutation(input: {
       const sequence = (previousEvents.at(-1)?.sequence ?? 0) + 1;
       const character: CharacterSave = {
         ...input.character,
+        payload: nextPayload,
         version: Math.max(input.character.version, current?.version ?? 0) + 1,
         mode: "solo",
         updatedAt: now.toISOString()
