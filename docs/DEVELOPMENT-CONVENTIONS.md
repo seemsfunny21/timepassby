@@ -87,3 +87,12 @@ AI-generated code and content must be reviewed, validated and tested. AI is not 
 ## 7. Naming and ownership
 
 Use stable, descriptive names. Feature-specific code and selectors must be namespaced to avoid collisions. Shared primitives belong in shared locations; domain logic belongs to its owning feature. Avoid duplicate implementations of the same rule or visual component.
+
+
+## 8. Solo/group persistence boundary
+
+Every gameplay feature must declare whether its actions are:
+- **Solo-local:** IndexedDB only; no Supabase request for ordinary solo progress.
+- **Group/shared:** server command to Supabase, authoritative validation/commit, then local cache update after acknowledgement.
+
+A feature may contain both action types, but each command must be explicitly classified. Solo-local actions must not mutate shared state. Group/shared actions must never be confirmed from a local-only write. The solo-to-group progression import policy is not yet approved and must not be implemented by assumption.
