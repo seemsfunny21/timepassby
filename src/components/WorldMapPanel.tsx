@@ -96,7 +96,7 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
   const enemy = battle ? WORLD_ENEMIES[battle.enemyId] : undefined;
   const patrolCandidate = world?.dynamicPatrol;
   const patrol = isPatrolActive(patrolCandidate, new Date(clock)) ? patrolCandidate : null;
-  const selectedEncounterId = selected?.encounterId ?? (patrol?.locationId === selected?.id ? patrol.enemyId : undefined);
+  const selectedEncounterId = selected?.encounterId ?? (patrol && patrol.locationId === selected?.id ? patrol.enemyId : undefined);
   const selectedLairState = selected ? world?.lairStates[selected.id] : undefined;
   const cooldown = selected && world?.lairCooldowns[selected.id] ? new Date(world.lairCooldowns[selected.id]).getTime() - clock : 0;
   const isAdjacent = Boolean(currentConnections.find((connection) => connection.to === selectedId));
