@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
