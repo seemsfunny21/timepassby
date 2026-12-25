@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import { ensureDailyActionPool } from "./infrastructure/local/daily-action-service";
+import { ensureNightlyBackup, startNightlyBackupScheduler } from "./infrastructure/local/backup-service";
+import type { DailyActionPool } from "./domain/actions/daily-actions";
+
+export default function App() {
+  const [pool, setPool] = useState<DailyActionPool | null>(null);
+  const [backupStatus, setBackupStatus] = useState("Έλεγχος τοπικής αποθήκευσης…");
+  const [storageReady, setStorageReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const currentPool = await ensureDailyActionPool();
+        const backup = await ensureNightlyBackup();
+        if (!active) return;
+        setPool(currentPool);
+        setBackupStatus(
+          backup.created
+            ? "Δημιουργήθηκε τοπικό αντίγραφο ασφαλείας."
+            : "Η τοπική αποθήκευση είναι ενημερωμένη."
+        );
+        setStorageReady(true);
+      } catch {
+        if (!active) return;
+        setBackupStatus("Δεν ήταν δυνατός ο έλεγχος της τοπικής αποθήκευσης.");
+        setStorageReady(false);
+      }
+    };
+
+    void refresh();
+    const stopScheduler = startNightlyBackupScheduler(() => { void refresh(); });
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      active = false;
+      stopScheduler();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <div className="brand-mark" aria-hidden="true">T</div>
+        <div>
+          <p className="eyebrow">CHRONICLES OF A LIVING WORLD</p>
+          <h1>Time By Pass</h1>
+        </div>
+        <span className="mode-pill">Solo · τοπική λειτουργία</span>
+      </header>
+
+      <section className="welcome-panel">
+        <p className="eyebrow">Η ΑΡΧΗ ΤΟΥ ΤΑΞΙΔΙΟΥ</p>
+        <h2>Ο κόσμος περιμένει.</h2>
+        <p className="intro-copy">
+          Η βασική υποδομή αποθήκευσης είναι ενεργή. Η πρόοδος solo παραμένει
+          στη συσκευή και δεν αποστέλλεται στη Supabase.
+        </p>
+      </section>
+
+      <section className="status-grid" aria-live="polite">
+        <article className="status-card">
+          <span className="card-label">Ημερήσιες κινήσεις</span>
+          <strong className="action-count">{pool ? pool.remaining : "—"}<small> / 24</small></strong>
+          <p>Πλήρης ανανέωση στις 00:00 · Europe/Athens</p>
+        </article>
+        <article className="status-card">
+          <span className="card-label">Τοπικό αντίγραφο</span>
+          <strong className="status-value">{storageReady ? "Ενεργό" : "Έλεγχος…"}</strong>
+          <p>{backupStatus}</p>
+        </article>
+      </section>
+
+      <section className="notice-panel">
+        <h3>Ενεργή υποδομή</h3>
+        <ul>
+          <li>Τοπική βάση IndexedDB μέσω Dexie.</li>
+          <li>24 κινήσεις που ανανεώνονται κάθε μεσάνυχτα στην ώρα Ελλάδας.</li>
+          <li>Νυχτερινό backup στις 23:50 με διατήρηση επτά προηγούμενων αντιγράφων.</li>
+          <li>Offline app shell μέσω PWA και Service Worker.</li>
+        </ul>
+        <p className="muted-note">
+          Η είσοδος σε ομάδα και ο συγχρονισμός με server θα ενεργοποιηθούν
+          όταν ολοκληρωθούν οι server λειτουργίες και η ασφαλής σύνδεση του παιχνιδιού.
+        </p>
+      </section>
+
+      <footer className="app-footer">TIME BY PASS · FOUNDATION 0.1</footer>
+    </main>
+  );
+}
