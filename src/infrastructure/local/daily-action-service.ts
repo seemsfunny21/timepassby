@@ -5,10 +5,12 @@ import {
 } from "../../domain/actions/daily-actions";
 import { getNextAthensMidnight } from "../../domain/time/athens-clock";
 import { localDb } from "./database";
+import { ensureNightlyBackup } from "./backup-service";
 
 const ACTION_POOL_KEY = "daily-action-pool";
 
 export async function ensureDailyActionPool(now = new Date()): Promise<DailyActionPool> {
+  await ensureNightlyBackup(now);
   return localDb.transaction("rw", localDb.dailyActions, localDb.metadata, async () => {
     const mode = await localDb.metadata.get("gameplay-mode");
     const transition = await localDb.metadata.get("group-transition-lock");
@@ -25,6 +27,7 @@ export async function ensureDailyActionPool(now = new Date()): Promise<DailyActi
 }
 
 export async function spendActions(amount: number, now = new Date()): Promise<DailyActionPool> {
+  await ensureNightlyBackup(now);
   return localDb.transaction("rw", localDb.dailyActions, localDb.metadata, async () => {
     const mode = await localDb.metadata.get("gameplay-mode");
     const transition = await localDb.metadata.get("group-transition-lock");
