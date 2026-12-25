@@ -2,7 +2,7 @@ import { getAthensDayKey } from "../time/athens-clock";
 
 export interface GroupEnergyEntry {
   id: string;
-  kind: "daily-grant" | "earned" | "spent";
+  kind: "daily-grant" | "earned" | "spent" | "personal-spent";
   amount: number;
   memberId: string | null;
   reason: string;
@@ -67,7 +67,11 @@ export function applyGroupEnergyEntry(
   if (!entry.id || !entry.reason.trim()) throw new Error("Η ομαδική μεταβολή χρειάζεται αναγνωριστικό και αιτιολογία.");
   if (!Number.isInteger(entry.amount) || entry.amount <= 0) throw new RangeError("Η ποσότητα ενέργειας πρέπει να είναι θετικός ακέραιος.");
   if (current.processedActionIds.includes(entry.id) || current.entries.some((item) => item.id === entry.id)) return current;
-  const balance = entry.kind === "spent" ? current.balance - entry.amount : Math.min(current.capacity, current.balance + entry.amount);
+  const balance = entry.kind === "spent"
+    ? current.balance - entry.amount
+    : entry.kind === "personal-spent"
+      ? current.balance
+      : Math.min(current.capacity, current.balance + entry.amount);
   if (entry.kind === "spent" && balance < 0) throw new Error("Δεν υπάρχει αρκετή ομαδική ενέργεια.");
   return { ...current, balance, updatedAt:entry.createdAt, entries:[...current.entries, entry], processedActionIds:[...current.processedActionIds, entry.id] };
 }
@@ -116,7 +120,7 @@ export function payForGroupActivity(
     }
   }
   if (shortfall > 0) throw new Error("Δεν επαρκεί η ομαδική και η συνεισφερόμενη προσωπική ενέργεια.");
-  const ledger = groupEnergySpent > 0
+  let ledger = groupEnergySpent > 0
     ? applyGroupEnergyEntry(current, {
         id: actionId,
         kind: "spent",
@@ -125,6 +129,19 @@ export function payForGroupActivity(
         reason: "Ομαδική δραστηριότητα",
         createdAt: now.toISOString()
       })
-    : { ...current, updatedAt:now.toISOString(), processedActionIds:[...current.processedActionIds, actionId] };
+    : current;
+  for (const deduction of personalDeductions) {
+    ledger = applyGroupEnergyEntry(ledger, {
+      id: actionId + ":personal:" + deduction.memberId,
+      kind: "personal-spent",
+      amount: deduction.amount,
+      memberId: deduction.memberId,
+      reason: "Προσωπική συνεισφορά σε ομαδική δραστηριότητα",
+      createdAt: now.toISOString()
+    });
+  }
+  if (!ledger.processedActionIds.includes(actionId)) {
+    ledger = { ...ledger, updatedAt:now.toISOString(), processedActionIds:[...ledger.processedActionIds, actionId] };
+  }
   return { ledger, groupEnergySpent, personalDeductions };
 }
