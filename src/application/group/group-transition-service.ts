@@ -82,6 +82,9 @@ async function commitServerSnapshot(snapshot: GroupCharacterSnapshot, mode: "sol
       await localDb.metadata.delete(MEMBERSHIP_KEY);
     }
     await localDb.metadata.put({ key: MODE_KEY, value: mode });
+    if (mode === "solo") {
+      await localDb.metadata.put({ key: "last-solo-mutation-at", value: new Date().toISOString() });
+    }
     await localDb.metadata.delete(TRANSITION_LOCK_KEY);
   });
 }
