@@ -41,7 +41,7 @@ IndexedDB can be cleared by the browser or user. It is not a backup and cannot r
 |---|---|---|
 | Application code, static art, fixed definitions and approved content | GitHub / deployed asset host | Cache API |
 | UI preferences and unsent drafts | Device, unless explicitly synced | IndexedDB |
-| Player identity and membership | Supabase Auth / database | Session plus minimal local view |
+| Shared identity and app membership | Existing `app-accounts` service and application-specific database memberships | Opaque profile session plus minimal local view |
 | Character, progression, inventory, wallet and equipment | Supabase | IndexedDB read model |
 | Team membership, invitations and shared facilities | Supabase | IndexedDB read model |
 | Enemy/Boss HP, battle state and combat results | Supabase | IndexedDB read model / battle report cache |
