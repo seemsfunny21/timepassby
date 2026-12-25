@@ -139,16 +139,16 @@
 - Να μη θεωρηθούν τα όρια της Supabase Free μόνιμα ή δεδομένα χωρίς επαλήθευση των τρεχόντων docs/pricing.
 - Να μη γίνει αλλαγή στο Zelda production authentication χωρίς migration plan, δοκιμές και rollback.
 
-## 9. Επόμενο τεχνικό checkpoint
+## 9. Τρέχουσα κατάσταση κοινής αυθεντικοποίησης
 
-Πριν από την πρώτη migration:
-- Επιβεβαίωση framework/client.
-- Επιθεώρηση υφιστάμενου Zelda Supabase schema και authentication.
-- Σχεδιασμός identity linking και app memberships.
-- Οριστικοποίηση action-point reset.
-- Οριστικοποίηση βασικών combat/XP/economy formulas.
-- Δημιουργία migration με Supabase CLI σύμφωνα με την τρέχουσα τεκμηρίωση.
-- Έλεγχος RLS και test queries πριν από οποιαδήποτε release.
+- Επιβεβαιωμένο κοινό Supabase project: `zrbmsziipzabnniqcpav` (EU Central), το οποίο ήδη φιλοξενεί Zelda Traveler, Voltes και το κοινό `app-accounts` identity service.
+- Το κοινό profile token είναι opaque 64-character hexadecimal token, αποθηκεύεται hashed στο `public.app_account_sessions` και δεν είναι Supabase Auth JWT.
+- Το Time By Pass account Edge Function επαληθεύει το token server-side. Χρησιμοποιεί `verify_jwt = false` επειδή εφαρμόζει τη δική του ρητή επικύρωση custom session.
+- Η `public.timepassby_memberships` έχει δημιουργηθεί με RLS ενεργό και πρόσβαση μόνο για `service_role`.
+- Το `timepassby-account` Edge Function είναι deployed. Δεν τροποποιήθηκαν οι υπάρχουσες Zelda authentication functions ή τα Zelda game saves.
+- Εκκρεμεί ασφαλής one-time pairing ροή για σύνδεση ήδη υπάρχοντος Zelda player με κοινό profile. Δεν ζητάμε ούτε αποθηκεύουμε Zelda PIN/password μέσα στο Time By Pass.
+
+Επόμενο backend checkpoint: οριστικοποίηση character schema και ruleset πριν από server-side solo import, group invitations, membership transactions και authoritative gameplay commands.
 
 
 ## 10. Repository-first development και όρια αποθήκευσης
@@ -315,8 +315,6 @@ The daily action pool holds up to 24 moves and refills to 24 at 00:00 `Europe/At
 See [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md) for the full transition protocol and acceptance tests.
 
 
-## 11. Εκκρεμές τεχνικό contract κοινής αυθεντικοποίησης
+## 11. Custom identity-token contract
 
-Η κοινή χρήση Supabase project και identity είναι εγκεκριμένη, αλλά το υπάρχον Zelda περιγράφεται ότι χρησιμοποιεί custom account endpoint και player/session tokens. Δεν έχει επιβεβαιωθεί ότι τα tokens είναι Supabase Auth JWTs ή ότι υποστηρίζουν απευθείας Edge Function JWT verification και RLS `auth.uid()`.
-
-Πριν από οποιοδήποτε hosted schema/function deployment πρέπει να επιθεωρηθούν ο Zelda auth issuer, τα token claims/signature/expiry, το project ID και ο τρόπος σύνδεσης identity. Το Time By Pass δεν επιτρέπεται να υποθέσει ότι ένα Zelda token είναι έγκυρο Supabase JWT. Ο client gateway παραμένει injectable μέχρι να εγκριθεί και να δοκιμαστεί το πραγματικό contract.
+The existing shared `app-accounts` service issues an opaque 64-character hexadecimal profile token. It is not a Supabase Auth JWT and must never be passed to endpoints that expect a Supabase JWT. Time By Pass verifies it by hashing the bearer token and checking the unexpired `public.app_account_sessions` row server-side. Its account Edge Function therefore uses `verify_jwt = false` with explicit custom-token validation. The service-role key remains server-only.
