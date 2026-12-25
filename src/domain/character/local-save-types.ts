@@ -1,3 +1,5 @@
+import type { DailyActionPool } from "../actions/daily-actions";
+
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
 export type GameplayMode = "solo" | "group";
@@ -27,6 +29,7 @@ export interface LocalBackup {
   createdAt: string;
   character: CharacterSave;
   events: SoloEvent[];
+  dailyActions: DailyActionPool;
   checksum: string;
 }
 
