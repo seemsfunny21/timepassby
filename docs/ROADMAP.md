@@ -142,3 +142,11 @@
 - [ ] Test repeated join/leave requests, lost responses, stale entity versions and duplicate prevention.
 - [ ] Test missed nightly schedule, browser restart, storage quota failure and recovery from an earlier local snapshot.
 - [ ] Document that local backups cannot recover data after full browser/site-data or device loss.
+
+
+### D-009 implementation work
+- [ ] Implement Athens calendar-day key and DST-safe next-midnight calculation.
+- [ ] Implement 24-action daily pool reset at 00:00 Europe/Athens; unused actions do not carry over.
+- [ ] Schedule one local-only backup at 23:50 Europe/Athens, retaining prior valid snapshots.
+- [ ] Ensure overdue backup runs on next app launch before solo mutations.
+- [ ] Add tests for midnight, daylight-saving transitions, missed backup and duplicate backup prevention.
