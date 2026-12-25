@@ -25,6 +25,34 @@ describe("group energy ledger", () => {
     expect(earned.balance).toBe(23);
   });
 
+
+  it("uses explicit personal contributions when the shared reserve is insufficient", () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    const start = createGroupEnergy(now, { capacity:100, dailyBaseline:20 });
+    const low = { ...start, balance:3 };
+    const payment = payForGroupActivity(low, 8, "team-attack-1", [
+      { memberId:"member-1", available:2 },
+      { memberId:"member-2", available:5 }
+    ], now);
+    expect(payment.groupEnergySpent).toBe(3);
+    expect(payment.ledger.balance).toBe(0);
+    expect(payment.personalDeductions).toEqual([
+      { memberId:"member-1", amount:2 },
+      { memberId:"member-2", amount:3 }
+    ]);
+  });
+
+  it("records personal-only group payments for idempotent retries", () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    const start = createGroupEnergy(now, { capacity:100, dailyBaseline:20 });
+    const empty = { ...start, balance:0 };
+    const payment = payForGroupActivity(empty, 4, "team-attack-2", [{ memberId:"member-1", available:4 }], now);
+    const retry = payForGroupActivity(payment.ledger, 4, "team-attack-2", [{ memberId:"member-1", available:4 }], now);
+    expect(payment.personalDeductions[0].amount).toBe(4);
+    expect(retry.personalDeductions).toEqual([]);
+    expect(retry.ledger).toBe(payment.ledger);
+  });
+
   it("does not allow a group to spend more than its shared reserve", () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     const start = createGroupEnergy(now, { capacity:100, dailyBaseline:20 });
