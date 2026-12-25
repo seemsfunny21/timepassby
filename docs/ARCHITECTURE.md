@@ -149,3 +149,117 @@
 - Οριστικοποίηση βασικών combat/XP/economy formulas.
 - Δημιουργία migration με Supabase CLI σύμφωνα με την τρέχουσα τεκμηρίωση.
 - Έλεγχος RLS και test queries πριν από οποιαδήποτε release.
+
+
+## 10. Repository-first development και όρια αποθήκευσης
+
+Το GitHub repository είναι η κύρια, version-controlled αποθήκη για ό,τι μπορεί να παραμένει στατικό ή να αλλάζει μέσω ελεγχόμενης έκδοσης. Η Supabase δεν χρησιμοποιείται ως γενική αποθήκη αρχείων ή ως υποκατάστατο του Git.
+
+### GitHub — προεπιλεγμένη θέση
+
+Στο repository αποθηκεύονται:
+- source code της εφαρμογής και των server-side λειτουργιών,
+- το κοινό stylesheet και τα design tokens,
+- στατικά assets, εικονογραφήσεις και optimized variants όπου το μέγεθος/άδεια χρήσης το επιτρέπουν,
+- στατικό και εγκεκριμένο game content, templates, definitions, rulesets και configuration,
+- SQL migrations, seed data για development/test και automated tests,
+- τεκμηρίωση, αποφάσεις, changelogs και ιστορικό αλλαγών.
+
+Δεν αποθηκεύονται στο Git:
+- secrets, API keys, service-role keys, passwords ή session tokens,
+- προσωπικά δεδομένα παικτών, ιδιωτικά μηνύματα ή runtime player state,
+- αντίγραφα production βάσης ή δεδομένα που δημιουργούνται συνεχώς από τη χρήση.
+
+Μεγάλα binary assets θα αξιολογούνται ξεχωριστά. Προτιμώνται συμπιεσμένα formats και λογικά μεγέθη· για πραγματικά μεγάλα αρχεία μπορεί να απαιτηθεί Git LFS ή εξωτερικό asset hosting, χωρίς να γεμίζει η Supabase Database.
+
+### Supabase — runtime source of truth
+
+Η Supabase κρατά όσα είναι δυναμικά και πρέπει να είναι κοινά, ασφαλή και συγχρονισμένα:
+- identities, app memberships και player profiles,
+- πρόοδο, χαρακτήρες, inventories, wallets και συναλλαγές,
+- ομάδες, προσκλήσεις, snapshots, μάχες και αποτελέσματα,
+- κοινό world state, discoveries, quests και event history,
+- ειδοποιήσεις και άλλα δεδομένα που αλλάζουν από ενέργειες παικτών ή server simulation.
+
+Κανόνας διάκρισης: ένα στατικό definition/template ανήκει στο Git· η κατάσταση και οι μεταβολές που προκύπτουν όταν οι παίκτες το χρησιμοποιούν ανήκουν στη Supabase. Εγκεκριμένο AI-generated περιεχόμενο που γίνεται μέρος της versioned βάσης περιεχομένου μπορεί να προστεθεί στο Git με review. Περιεχόμενο που δημιουργείται κατά τη ζωντανή λειτουργία και επηρεάζει τον κοινό κόσμο αποθηκεύεται ως runtime state στη Supabase, με provenance και validation metadata.
+
+## 11. Κεντρικό CSS και styling policy
+
+- Θα υπάρχει ένα canonical κοινό stylesheet για όλη την εφαρμογή (προτεινόμενη θέση: `src/styles/main.css`).
+- Όλα τα design tokens, global rules, layout primitives, shared components και feature-specific selectors θα οργανώνονται μέσα σε αυτό το κοινό stylesheet με σαφείς ενότητες.
+- Δεν δημιουργούνται ξεχωριστά `style.css`, component CSS, CSS modules, CSS-in-JS ή διάσπαρτα `<style>` blocks ανά φάκελο/λειτουργία.
+- Αποφεύγονται inline styles. Δυναμικές τιμές περνούν μέσω state/classes ή CSS custom properties που ορίζονται από το κοινό stylesheet.
+- Κάθε νέα οθόνη/λειτουργία επαναχρησιμοποιεί υπάρχοντα tokens και patterns. Νέοι κανόνες προστίθενται στο κεντρικό αρχείο και τεκμηριώνονται.
+- Εξαίρεση επιτρέπεται μόνο αν υπάρχει σαφής τεχνική ανάγκη, καταγράφεται σε ADR και εγκρίνεται πριν εφαρμοστεί.
+- Το CSS οργανώνεται με naming convention και σαφή namespaces ανά feature, ώστε να αποφεύγονται collisions χωρίς να δημιουργούνται ξεχωριστά αρχεία.
+
+## 12. Σταδιακή δομή φακέλων και τεκμηρίωση
+
+Η εφαρμογή θα μεγαλώνει ανά feature/phase. Κάθε φάκελος που περιέχει ουσιαστικό κώδικα ή περιεχόμενο θα έχει δικό του `README.md` ή ισοδύναμο `.md` index, που εξηγεί:
+- σκοπό και όρια ευθύνης,
+- βασικά αρχεία και public interfaces,
+- εξαρτήσεις και σημεία σύνδεσης με άλλα συστήματα,
+- δεδομένα που διαβάζει/γράφει και αν ανήκουν σε Git ή Supabase,
+- κανόνες που πρέπει να διατηρούνται,
+- δοκιμές και τρόπο επαλήθευσης,
+- σχετικά ADRs και ιστορικό σημαντικών αλλαγών.
+
+Προτεινόμενη εξέλιξη δομής (θα προσαρμοστεί όταν επιλεγεί framework, όχι πρόωρη δημιουργία κενών φακέλων):
+
+```text
+/
+├── README.md
+├── docs/
+│   ├── MASTER-DESIGN.md
+│   ├── ARCHITECTURE.md
+│   ├── DESIGN-SYSTEM.md
+│   ├── DEVELOPMENT-CONVENTIONS.md
+│   ├── AI-CONTEXT.md
+│   ├── DECISIONS.md
+│   ├── ROADMAP.md
+│   └── features/
+│       └── <feature-name>.md
+├── src/
+│   ├── app/
+│   ├── features/
+│   │   └── <feature-name>/
+│   │       └── README.md
+│   ├── shared/
+│   └── styles/
+│       └── main.css
+├── public/
+│   └── assets/
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   └── seed/
+└── tests/
+```
+
+Οι φάκελοι και τα ονόματα είναι αρχική σύμβαση, όχι δέσμευση για framework ή υλοποίηση που δεν έχει επιλεγεί. Δεν δημιουργούμε placeholder κώδικα μόνο και μόνο για να γεμίσει η δομή.
+
+## 13. Κανόνες τεκμηρίωσης, ιστορικού και αλλαγών
+
+- Το `MASTER-DESIGN.md` περιέχει τους συμφωνημένους κανόνες παιχνιδιού.
+- Το `ARCHITECTURE.md` περιέχει τα τεχνικά όρια και τις σχέσεις των συστημάτων.
+- Το `DESIGN-SYSTEM.md` είναι η μοναδική πηγή για την οπτική ταυτότητα.
+- Το `DEVELOPMENT-CONVENTIONS.md` ορίζει τον τρόπο οργάνωσης και υλοποίησης.
+- Το `AI-CONTEXT.md` ορίζει ποια έγγραφα πρέπει να διαβάζει η AI πριν σχεδιάσει ή αλλάξει κάτι.
+- Το `DECISIONS.md` κρατά χρονολογημένο αρχείο σημαντικών αποφάσεων, κατάστασης (proposed/approved/superseded) και αιτιολόγησης.
+- Κάθε σημαντική αλλαγή ενημερώνει στον ίδιο κύκλο εργασίας τον κώδικα, τα tests και τα σχετικά Markdown.
+- Οι παλιές αποφάσεις δεν διαγράφονται σιωπηρά. Αν αλλάξουν, σημειώνονται ως superseded με σύνδεση στη νέα απόφαση.
+- Κάθε feature τεκμηριώνει dependencies και invariants, ώστε νέα features να ελέγχουν συμβατότητα πριν από αλλαγές.
+- Τα Git commits αποτελούν το τεχνικό ιστορικό. Τα Markdown εξηγούν το γιατί και τις επιπτώσεις, όχι απλώς επαναλαμβάνουν τα commit messages.
+
+## 14. Κανόνας πριν από κάθε νέα λειτουργία
+
+Πριν από οποιαδήποτε υλοποίηση, η AI/developer οφείλει να:
+1. Διαβάσει το `docs/AI-CONTEXT.md` και τα σχετικά master/design/architecture documents.
+2. Εντοπίσει υπάρχοντα feature docs, interfaces, migrations και tests που επηρεάζονται.
+3. Ελέγξει το `DECISIONS.md` για εγκεκριμένους ή superseded κανόνες.
+4. Περιγράψει πιθανές συγκρούσεις ή migration ανάγκες πριν γράψει κώδικα.
+5. Προτείνει το μικρότερο συμβατό βήμα υλοποίησης.
+6. Ενημερώσει τεκμηρίωση και tests μαζί με την αλλαγή.
+7. Μην ισχυρίζεται ότι κάτι υλοποιήθηκε ή δοκιμάστηκε αν δεν υπάρχει αντίστοιχο commit και πραγματικό αποτέλεσμα ελέγχου.
+
+Η AI χρησιμοποιεί τα Markdown ως ελεγχόμενο project context. Δεν θεωρεί ότι θυμάται αυτόματα όλο το repository: πρέπει να ανακτά τα σχετικά αρχεία σε κάθε νέα εργασία και να αντιμετωπίζει τις εγκεκριμένες αποφάσεις ως constraints.
