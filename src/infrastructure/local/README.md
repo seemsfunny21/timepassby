@@ -11,3 +11,10 @@ mechanism.
 
 All backup writes and restores use Dexie transactions. Clearing browser/site
 data or losing the device can still destroy every local copy.
+
+All user-owned local records are scoped by the shared identity profile ID.
+Character queries, daily action pools, gameplay mode, transition locks, last
+solo mutation timestamps and backups use separate profile namespaces. The
+Dexie v2 upgrade migrates the previous single-profile keys and backup records
+to the profile ID on the latest existing character. Never query a character or
+backup globally when a profile ID is available.
