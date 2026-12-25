@@ -5,10 +5,12 @@ import {
   completeSoloTravel,
   exploreSoloLocation,
   getSoloWorldSnapshot,
+  transformSoloLair,
   startSoloTravel,
   type SoloWorldSnapshot
 } from "../application/world/solo-world-service";
 import { getWorldLocation, WORLD_ENEMIES, WORLD_LOCATIONS, type WorldLocation } from "../domain/world/world-map";
+import { isPatrolActive } from "../domain/world/dynamic-threats";
 
 interface Props {
   profileId: string;
@@ -90,6 +92,9 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
   const travelRemaining = world?.travel ? new Date(world.travel.arrivesAt).getTime() - clock : 0;
   const battle = world?.battle;
   const enemy = battle ? WORLD_ENEMIES[battle.enemyId] : undefined;
+  const patrol = isPatrolActive(world?.dynamicPatrol, new Date(clock)) ? world?.dynamicPatrol : null;
+  const selectedEncounterId = selected?.encounterId ?? (patrol?.locationId === selected?.id ? patrol.enemyId : undefined);
+  const selectedLairState = selected ? world?.lairStates[selected.id] : undefined;
   const cooldown = selected && world?.lairCooldowns[selected.id] ? new Date(world.lairCooldowns[selected.id]).getTime() - clock : 0;
   const isAdjacent = Boolean(currentConnections.find((connection) => connection.to === selectedId));
   const travelMinutes = currentConnections.find((connection) => connection.to === selectedId)?.minutes;
@@ -154,13 +159,13 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
             <button
               type="button"
               key={location.id}
-              className={`map-pin ${known ? "" : "is-hidden"} ${currentLocation ? "is-current" : ""} ${active ? "is-selected" : ""} ${reachable ? "is-reachable" : ""}`}
+              className={`map-pin ${known ? "" : "is-hidden"} ${currentLocation ? "is-current" : ""} ${active ? "is-selected" : ""} ${reachable ? "is-reachable" : ""} ${patrol?.locationId === location.id ? "has-patrol" : ""}`}
               style={{left:`${location.x}%`,top:`${location.y}%`}}
               onClick={() => setSelectedId(location.id)}
               aria-label={known ? location.name : "Άγνωστη τοποθεσία"}
               disabled={!known || Boolean(battle)}
             >
-              <span>{known ? locationSymbol(location) : "?"}</span>
+              <span>{known ? patrol?.locationId === location.id ? "☠" : locationSymbol(location) : "?"}</span>
               <small>{known ? location.name : "Άγνωστο"}</small>
             </button>
           );
@@ -174,7 +179,7 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
       </div>
       {selected && (
         <div className="location-detail">
-          <div className="location-title-row"><div><p className="eyebrow">{selected.region} · {selected.kind === "lair" ? "ΦΩΛΙΑ ΕΧΘΡΩΝ" : "ΤΟΠΟΘΕΣΙΑ"}</p><h4>{selected.name}</h4></div>{selected.encounterId && <span className="danger-tag">Εχθρική παρουσία</span>}</div>
+          <div className="location-title-row"><div><p className="eyebrow">{selected.region} · {selected.kind === "lair" ? "ΦΩΛΙΑ ΕΧΘΡΩΝ" : "ΤΟΠΟΘΕΣΙΑ"}</p><h4>{selected.name}</h4></div>{selectedEncounterId && <span className="danger-tag">{patrol?.locationId === selected.id ? "Κινούμενη περιπολία" : "Εχθρική παρουσία"}</span>}{selectedLairState === "sealed" && <span className="safe-tag">Σφραγισμένη φωλιά</span>}</div>
           <p>{selected.description}</p>
           {battle && enemy ? (
             <div className="battle-card">
@@ -187,7 +192,7 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
             </div>
           ) : (
             <div className="location-actions">
-              {selected.id === current?.id && selected.encounterId && (
+              {selected.id === current?.id && selectedEncounterId && selectedLairState !== "sealed" && (
                 <button className="gold-button" type="button" onClick={() => void act(() => beginSoloEncounter(profileId), "Η μάχη ξεκίνησε.")} disabled={busy || isTraveling || cooldown > 0 || (snapshot?.energy.remaining ?? 0) < 2}>
                   {cooldown > 0 ? `Η φωλιά ανανεώνεται · ${formatCountdown(cooldown)}` : `Αντιμετώπιση · 2 ενέργεια`}
                 </button>
@@ -201,6 +206,12 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
                   {selected.activity === "gather" ? "Συλλογή υλικών" : "Έρευνα τοποθεσίας"} · 1 ενέργεια
                 </button>
               )}
+              {selected.id === current?.id && selected.kind === "lair" && selectedLairState !== "sealed" && (world?.materials["Κυνόδοντας άλφα"] ?? 0) > 0 && (
+                <button className="secondary-action" type="button" onClick={() => void act(() => transformSoloLair(profileId), "Η φωλιά σφραγίστηκε μόνιμα. Η αλλαγή καταγράφηκε στον κόσμο σου.")} disabled={busy || isTraveling || (snapshot?.energy.remaining ?? 0) < 2}>
+                  Σφράγισε μόνιμα τη φωλιά · 2 ενέργεια
+                </button>
+              )}
+              {selected.id === current?.id && selectedLairState === "sealed" && <p className="safe-note">Η φωλιά έχει σφραγιστεί. Δεν θα αναγεννήσει εχθρούς.</p>}
               {isAdjacent && selected.id !== current?.id && (
                 <button className="gold-button" type="button" onClick={() => void act(() => startSoloTravel(profileId, selected.id), `Ξεκίνησες για ${selected.name}.`)} disabled={busy || isTraveling || Boolean(battle)}>
                   Ταξίδι προς τον προορισμό · {travelMinutes} λεπτά
