@@ -17,12 +17,12 @@
 
 ## Φάση 1 — Supabase και ασφάλεια
 - [x] Απόφαση: κοινό Supabase project με το Zelda, κοινή ταυτότητα και απομονωμένα game data.
-- [ ] Εντοπισμός και επιβεβαίωση του ακριβούς Zelda production project ID πριν από οποιαδήποτε hosted αλλαγή.
+- [x] Εντοπισμός και επιβεβαίωση του Zelda production project ID (`zrbmsziipzabnniqcpav`) πριν από hosted αλλαγές.
 - [ ] Supabase CLI version και τρέχουσα τεκμηρίωση.
 - [ ] Local migrations workflow.
-- [ ] Κοινό identity/auth contract και membership ανά εφαρμογή.
-- [ ] Ελεγχόμενο migration/linking υφιστάμενων Zelda accounts.
-- [ ] RLS baseline και tests.
+- [x] Κοινό identity/auth contract μέσω του υπάρχοντος `app-accounts` service και ανεξάρτητο Time By Pass membership.
+- [ ] Ελεγχόμενη ροή σύνδεσης υφιστάμενων Zelda accounts μέσω ασφαλούς one-time pairing flow.
+- [x] RLS baseline για τον νέο πίνακα Time By Pass membership.
 - [ ] Storage policies και private/public asset strategy.
 - [ ] Backup/export strategy.
 
