@@ -8,6 +8,7 @@
 - [Technical Architecture](docs/ARCHITECTURE.md) — προτεινόμενη αρχιτεκτονική client, Supabase και AI.
 - [Identity & Access](docs/IDENTITY-AND-ACCESS.md) — κοινή ταυτότητα χρήστη και ανεξάρτητη εγγραφή ανά παιχνίδι.
 - [Implementation Roadmap](docs/ROADMAP.md) — σταδιακό πλάνο ανάπτυξης και κριτήρια ολοκλήρωσης.
+- [World Map & Activity Economy](docs/features/WORLD-MAP-AND-ACTION-ECONOMY.md) — εγκεκριμένη νέα φιλοσοφία χάρτη, ταξιδιού, ενέργειας και συναντήσεων.
 - [Development Conventions](docs/DEVELOPMENT-CONVENTIONS.md) — κοινό CSS, repository-first πολιτική και κανόνες τεκμηρίωσης.
 - [AI Context Protocol](docs/AI-CONTEXT.md) — υποχρεωτική σειρά ανάγνωσης και έλεγχος συμβατότητας πριν από αλλαγές.
 - [Decision Log](docs/DECISIONS.md) — εγκεκριμένες αποφάσεις και ιστορικό αλλαγών.
@@ -16,7 +17,7 @@
 
 ## Current status
 
-Το repository έχει περάσει από τη βάση έργου στο αρχικό στάδιο της **Φάσης 2 — Πρώτο playable vertical slice**. Υπάρχουν κοινή σύνδεση λογαριασμού, Time By Pass membership, δημιουργία ενός χαρακτήρα ανά λογαριασμό, account-scoped solo αποθήκευση, προσωπική εξερεύνηση 24 κινήσεων και η αρχική αποστολή «Το Κάλεσμα της Πύλης». Η ανταμοιβή της είναι μόνο το ξεκλείδωμα πρόσβασης στον κοινό χάρτη. Δεν έχουν υλοποιηθεί ακόμη μάχες, XP/loot ανταμοιβές, ορατός κοινός χάρτης ή το ομαδικό gameplay backend.
+Το repository διαθέτει κοινή σύνδεση λογαριασμού, Time By Pass membership, δημιουργία ενός χαρακτήρα ανά λογαριασμό και account-scoped solo αποθήκευση. Η παλιά προσωπική διαδρομή 24 κινήσεων και η αποστολή «Το Κάλεσμα της Πύλης» υπάρχουν ως legacy prototype. Με την D-011 εγκρίθηκε νέα κατεύθυνση: υβριδικός χάρτης με σημεία αλληλεπίδρασης, διαδρομές και timed travel, προσωπική/ομαδική ενέργεια δραστηριοτήτων, επιθεωρήσιμες συναντήσεις και ενέδρες, σταθερές φωλιές και δυναμικές απειλές. Τα νέα αυτά συστήματα δεν έχουν υλοποιηθεί ακόμη.
 
 ## Repository and data ownership
 
