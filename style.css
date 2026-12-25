@@ -64,10 +64,10 @@ button:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offs
 .enemy-marker.is-current { box-shadow: 0 0 0 3px rgba(240,217,156,.22), 0 0 22px rgba(215,184,117,.45); }
 .settlement { position: absolute; display: grid; pointer-events: none; justify-items: center; gap: 3px; padding: 0; border: 1px solid transparent; border-radius: 9px; color: #fff3d4; background: transparent; text-shadow: 0 2px 5px #000; font: 12px var(--font-ui); transition: transform .2s,border-color .2s,background .2s; }
 .marker-icon { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--color-gold); border-radius: 50%; background: rgba(24,28,20,.88); color: var(--color-gold-bright); font-size: 23px; }
-.settlement-dwarf { left: 4.7%; top: 18.3%; transform: translate(-50%,-50%); }
-.settlement-elf { left: 4.7%; top: 37.8%; transform: translate(-50%,-50%); }
-.settlement-human { left: 4.7%; top: 61.1%; transform: translate(-50%,-50%); }
-.settlement-fourth { left: 4.7%; top: 83.9%; transform: translate(-50%,-50%); }
+.settlement-dwarf { left: 4.7%; top: calc(18.3% + 2cm); transform: translate(-50%,-50%); }
+.settlement-elf { left: 4.7%; top: calc(37.8% + 2cm); transform: translate(-50%,-50%); }
+.settlement-human { left: 4.7%; top: calc(61.1% + 2cm); transform: translate(-50%,-50%); }
+.settlement-fourth { left: 4.7%; top: calc(83.9% + 2cm); transform: translate(-50%,-50%); }
 .enemy-marker { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgba(198,111,76,.8); border-radius: 50%; color: white; background: rgba(48,24,19,.9); box-shadow: 0 5px 18px #0008; font-size: 23px; transition: transform .2s,border-color .2s; }
 .enemy-marker:hover { transform: translateY(-3px) scale(1.04); }
 .enemy-marker span { filter: drop-shadow(0 2px 2px #000); }
