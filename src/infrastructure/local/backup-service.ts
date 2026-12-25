@@ -1,9 +1,12 @@
 import type { LocalBackup } from "../../domain/character/local-save-types";
+import { refreshDailyActionPool } from "../../domain/actions/daily-actions";
 import { getBackupTargetDayKey, trimBackupHistory } from "../../domain/backup/backup-policy";
-import { getNextNightlyBackupTime } from "../../domain/time/athens-clock";
+import { getNextNightlyBackupTime, getAthensDayKey } from "../../domain/time/athens-clock";
 import { localDb } from "./database";
 
 const BACKUPS_TO_KEEP = 7;
+const ACTION_POOL_KEY = "daily-action-pool";
+const LAST_MUTATION_KEY = "last-solo-mutation-at";
 
 function checksum(value: string): string {
   // FNV-1a detects accidental corruption; it is not a security or anti-cheat primitive.
@@ -15,53 +18,84 @@ function checksum(value: string): string {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-function backupPayload(character: LocalBackup["character"], events: LocalBackup["events"]): string {
-  return JSON.stringify({ character, events });
+function backupPayload(backup: Pick<LocalBackup, "character" | "events" | "dailyActions">): string {
+  return JSON.stringify({
+    character: backup.character,
+    events: backup.events,
+    dailyActions: backup.dailyActions
+  });
 }
 
 export async function ensureNightlyBackup(now = new Date()): Promise<{ created: boolean; backup?: LocalBackup }> {
-  return localDb.transaction("rw", localDb.characters, localDb.soloEvents, localDb.backups, async () => {
-    const character = await localDb.characters.orderBy("updatedAt").last();
-    if (!character || character.mode !== "solo") return { created: false };
+  return localDb.transaction(
+    "rw",
+    localDb.characters,
+    localDb.soloEvents,
+    localDb.backups,
+    localDb.dailyActions,
+    localDb.metadata,
+    async () => {
+      const character = await localDb.characters.orderBy("updatedAt").last();
+      if (!character || character.mode !== "solo") return { created: false };
 
-    const previousBackups = await localDb.backups.toArray();
-    const backedUpDays = new Set(previousBackups.map((item) => item.scheduledDayKey));
-    const targetDayKey = getBackupTargetDayKey(now, true, backedUpDays);
-    if (!targetDayKey) return { created: false };
+      const previousBackups = await localDb.backups.toArray();
+      const backedUpDays = new Set(previousBackups.map((item) => item.scheduledDayKey));
+      const lastMutation = await localDb.metadata.get(LAST_MUTATION_KEY);
+      const lastMutationDayKey = typeof lastMutation?.value === "string"
+        ? getAthensDayKey(new Date(lastMutation.value))
+        : undefined;
+      const targetDayKey = getBackupTargetDayKey(now, true, backedUpDays, lastMutationDayKey);
+      if (!targetDayKey) return { created: false };
 
-    const events = await localDb.soloEvents.where("characterId").equals(character.id).sortBy("sequence");
-    const createdAt = now.toISOString();
-    const backup: LocalBackup = {
-      id: "nightly:" + targetDayKey,
-      scheduledDayKey: targetDayKey,
-      createdAt,
-      character,
-      events,
-      checksum: checksum(backupPayload(character, events))
-    };
+      const events = await localDb.soloEvents.where("characterId").equals(character.id).sortBy("sequence");
+      const storedPool = await localDb.dailyActions.get(ACTION_POOL_KEY);
+      const dailyActions = refreshDailyActionPool(storedPool?.value, now);
+      await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: dailyActions });
 
-    await localDb.backups.put(backup);
-    const retained = trimBackupHistory(await localDb.backups.toArray(), BACKUPS_TO_KEEP);
-    const retainedIds = new Set(retained.map((item) => item.id));
-    const removeIds = (await localDb.backups.toArray()).filter((item) => !retainedIds.has(item.id)).map((item) => item.id);
-    if (removeIds.length) await localDb.backups.bulkDelete(removeIds);
+      const createdAt = now.toISOString();
+      const backupBase = {
+        id: "nightly:" + targetDayKey,
+        scheduledDayKey: targetDayKey,
+        createdAt,
+        character,
+        events,
+        dailyActions
+      };
+      const backup: LocalBackup = { ...backupBase, checksum: checksum(backupPayload(backupBase)) };
 
-    return { created: true, backup };
-  });
+      await localDb.backups.put(backup);
+      const retained = trimBackupHistory(await localDb.backups.toArray(), BACKUPS_TO_KEEP);
+      const retainedIds = new Set(retained.map((item) => item.id));
+      const removeIds = (await localDb.backups.toArray())
+        .filter((item) => !retainedIds.has(item.id))
+        .map((item) => item.id);
+      if (removeIds.length) await localDb.backups.bulkDelete(removeIds);
+
+      return { created: true, backup };
+    }
+  );
 }
 
 export async function restoreLatestValidBackup(): Promise<LocalBackup | null> {
-  return localDb.transaction("rw", localDb.characters, localDb.soloEvents, localDb.backups, async () => {
-    const backups = await localDb.backups.orderBy("createdAt").reverse().toArray();
-    for (const backup of backups) {
-      if (checksum(backupPayload(backup.character, backup.events)) !== backup.checksum) continue;
-      await localDb.characters.put(backup.character);
-      await localDb.soloEvents.where("characterId").equals(backup.character.id).delete();
-      if (backup.events.length) await localDb.soloEvents.bulkPut(backup.events);
-      return backup;
+  return localDb.transaction(
+    "rw",
+    localDb.characters,
+    localDb.soloEvents,
+    localDb.backups,
+    localDb.dailyActions,
+    async () => {
+      const backups = await localDb.backups.orderBy("createdAt").reverse().toArray();
+      for (const backup of backups) {
+        if (checksum(backupPayload(backup)) !== backup.checksum) continue;
+        await localDb.characters.put(backup.character);
+        await localDb.soloEvents.where("characterId").equals(backup.character.id).delete();
+        if (backup.events.length) await localDb.soloEvents.bulkPut(backup.events);
+        await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: backup.dailyActions });
+        return backup;
+      }
+      return null;
     }
-    return null;
-  });
+  );
 }
 
 export function startNightlyBackupScheduler(onBackup: () => void): () => void {
@@ -74,9 +108,12 @@ export function startNightlyBackupScheduler(onBackup: () => void): () => void {
     const now = new Date();
     const next = getNextNightlyBackupTime(now);
     timer = setTimeout(async () => {
-      await ensureNightlyBackup(new Date());
-      onBackup();
-      schedule();
+      try {
+        await ensureNightlyBackup(new Date());
+        onBackup();
+      } finally {
+        schedule();
+      }
     }, Math.max(0, next.getTime() - now.getTime()));
   };
 
@@ -85,4 +122,8 @@ export function startNightlyBackupScheduler(onBackup: () => void): () => void {
     stopped = true;
     if (timer) clearTimeout(timer);
   };
+}
+
+export function getBackupDayForDisplay(date = new Date()): string {
+  return getAthensDayKey(date);
 }
