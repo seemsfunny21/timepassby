@@ -44,7 +44,7 @@ This file records durable project decisions. Do not delete superseded entries; u
 
 
 ### D-006 — Separate solo-local and group-synchronized gameplay
-- **Status:** Approved, with transition policy pending
+- **Status:** Approved; transition details superseded and completed by D-008
 - **Decision:** Solo-only actions and progression are stored locally in IndexedDB and do not routinely write to Supabase. Actions affecting teams, other players, shared enemies/Bosses, shared discoveries, guilds, common facilities, marketplace, shared economy or persistent shared world state are server-synchronized and authoritative in Supabase.
 - **Reason:** Avoid unnecessary backend traffic for private solo play while preserving consistency and integrity for cooperative/shared play.
 - **Constraints:**
