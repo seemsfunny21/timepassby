@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="Time By Pass — ένας κόσμος φαντασίας βασισμένος σε κάρτες.">
+  <title>Time By Pass</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="world" aria-label="Χάρτης του κόσμου">
+    <div class="world-shade"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>TIME BY PASS</span></div>
+      <div class="world-status"><span class="status-dot"></span> Ο κόσμος είναι σε αναμονή</div>
+    </header>
+
+    <aside class="hero-rail">
+      <button class="hero-card card-surface" id="open-profile" type="button" aria-label="Άνοιγμα προφίλ ήρωα">
+        <span class="hero-portrait" aria-hidden="true">⚔</span>
+        <span class="hero-name">Ο ήρωάς σου</span>
+        <span class="hero-level">Επίπεδο 1</span>
+        <span class="hero-hint">Άνοιγμα προφίλ ↗</span>
+      </button>
+      <div class="rail-note card-surface">
+        <span class="eyebrow">ΕΞΕΡΕΥΝΗΣΗ</span>
+        <strong>Ο κόσμος σε περιμένει</strong>
+        <span>Επίλεξε ένα σημείο στον χάρτη.</span>
+      </div>
+    </aside>
+
+    <section class="map-markers" aria-label="Τοποθεσίες και αντίπαλοι">
+      <div class="settlement settlement-human"><span class="marker-icon">⌂</span><span>Άνθρωποι</span></div>
+      <div class="settlement settlement-elf"><span class="marker-icon">⌂</span><span>Ξωτικά</span></div>
+      <div class="settlement settlement-dwarf"><span class="marker-icon">⌂</span><span>Νάνοι</span></div>
+      <div class="settlement settlement-fourth"><span class="marker-icon">⌂</span><span>4η φυλή</span></div>
+
+      <button class="enemy-marker enemy-1" data-enemy="wolf" type="button" aria-label="Λύκος των σκιών"><span>🐺</span></button>
+      <button class="enemy-marker enemy-2" data-enemy="ogre" type="button" aria-label="Τρολ των βράχων"><span>👹</span></button>
+      <button class="enemy-marker enemy-3" data-enemy="wraith" type="button" aria-label="Στοιχειό"><span>👻</span></button>
+      <button class="enemy-marker enemy-4" data-enemy="captain" type="button" aria-label="Μικρός αρχηγός"><span>♛</span></button>
+      <button class="enemy-marker enemy-5" data-enemy="beast" type="button" aria-label="Θηρίο"><span>🐉</span></button>
+
+      <div class="great-castle"><span class="castle-icon">♜</span><strong>Κάστρο</strong><small>Ο Μεγάλος Αρχηγός</small></div>
+    </section>
+
+    <footer class="map-legend card-surface">
+      <span><i class="legend-home"></i> Αφετηρίες φυλών</span>
+      <span><i class="legend-enemy"></i> Εχθροί</span>
+      <span><i class="legend-chief"></i> Αρχηγός</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="game-card card-surface" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="close-button" id="close-modal" type="button" aria-label="Κλείσιμο">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+</body>
+</html>
