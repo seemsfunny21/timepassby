@@ -111,6 +111,8 @@ export function startNightlyBackupScheduler(onBackup: () => void): () => void {
       try {
         await ensureNightlyBackup(new Date());
         onBackup();
+      } catch {
+        // The next app launch or scheduled run retries a missed backup.
       } finally {
         schedule();
       }
