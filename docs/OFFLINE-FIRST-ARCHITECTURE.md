@@ -198,4 +198,11 @@ Solo and group data must be explicitly classified and stored separately in local
 5. A solo action cannot mutate group inventory, shared currency, team state or shared world state.
 6. Group state received from the server is cached locally without becoming client-authoritative.
 7. Switching accounts or clearing site data follows the documented local-data retention warning.
-8. Joining a group imports the same solo character exactly once; retries with the same idempotency key do not duplicate XP, items or rewards.\n9. A rejected/failed import leaves the player in solo mode with the local save intact.\n10. A confirmed group departure stores the final server snapshot locally before solo mutations resume.\n11. A group departure cannot silently complete offline or from stale cached state.\n12. A solo night backup is created at most once per scheduled night, is atomic, retains prior recovery points and causes no Supabase request.\n13. If the scheduled backup was missed while the browser was closed, it runs on next launch before another solo mutation.\n14. The daily action pool resets to 24 at 00:00 `Europe/Athens`, including across daylight-saving changes; unused actions do not carry over.\n15. Backup deadline is 23:50 `Europe/Athens` and is created at most once for each local calendar day.
+8. Joining a group imports the same solo character exactly once; retries with the same idempotency key do not duplicate XP, items or rewards.
+9. A rejected/failed import leaves the player in solo mode with the local save intact.
+10. A confirmed group departure stores the final server snapshot locally before solo mutations resume.
+11. A group departure cannot silently complete offline or from stale cached state.
+12. A solo night backup is created at most once per scheduled night, is atomic, retains prior recovery points and causes no Supabase request.
+13. If the scheduled backup was missed while the browser was closed, it runs on next launch before another solo mutation.
+14. The daily action pool resets to 24 at 00:00 `Europe/Athens`, including across daylight-saving changes; unused actions do not carry over.
+15. Backup deadline is 23:50 `Europe/Athens` and is created at most once for each local calendar day.
