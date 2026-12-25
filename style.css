@@ -40,6 +40,9 @@ button:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offs
 .world-status { color: var(--color-muted); font: 12px var(--font-ui); }
 .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--color-green); }
 .hero-rail { position: absolute; z-index: 2; top: 88px; right: 22px; width: 190px; display: grid; gap: 12px; }
+.top-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.top-nav-button { padding: 10px 13px; border: 1px solid rgba(210,184,125,.48); border-radius: 9px; color: var(--color-text); background: rgba(215,184,117,.08); cursor: pointer; font: 700 11px var(--font-ui); white-space: nowrap; transition: background .2s,border-color .2s,color .2s; }
+.top-nav-button:hover { border-color: var(--color-gold-bright); color: var(--color-gold-bright); background: rgba(215,184,117,.17); }
 .hero-card { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 5px 10px 5px 6px; cursor: pointer; text-align: left; transition: border-color .2s, transform .2s; }
 .hero-card:hover, .map-point:hover { border-color: var(--color-gold-bright); }
 .hero-card:hover { transform: translateY(-1px); }
@@ -104,7 +107,7 @@ button:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offs
 @media (max-width: 700px) {
   .world { min-height: 100svh; background-size: 100% 100%; background-position: center; }
   .topbar { min-height: 54px; padding: 0 13px; }.brand { font-size: 11px; }.world-status { max-width: 58%; font-size: 9px; text-align: right; }
-  .topbar { min-height: 58px; padding: 5px 9px; gap: 7px; }.hero-card { gap: 6px; padding: 4px 6px 4px 4px; }.hero-portrait { width: 34px; height: 34px; flex-basis: 34px; font-size: 17px; }.hero-name { font-size: 10px; }.hero-level,.hero-hint { font-size: 8px; }.hero-hint { display: none; }
+  .topbar { min-height: 58px; padding: 5px 9px; gap: 7px; }.top-nav { gap: 5px; }.top-nav-button { padding: 8px 9px; font-size: 9px; }
   .hero-rail { top: 70px; right: 10px; width: 116px; gap: 7px; }
   .travel-card { padding: 9px; }.travel-card strong { font-size: 12px; }.travel-rule { font-size: 9px; }
   .rail-note { padding: 9px; }.rail-note strong { font-size: 12px; }.rail-note span:last-child { font-size: 9px; }
