@@ -67,5 +67,5 @@ Treat these as mandatory:
 - Explicitly classify each gameplay command as solo-local or group/shared.
 - Never let a solo-local action mutate shared group/world state.
 - Never treat local group-mode writes as authoritative.
-- The solo-to-group progression import policy is unresolved; do not invent or implement it without an approved decision.
+- One character and one continuous progression track apply in both modes; follow D-008 for joining/leaving a group.\n- Solo saves and nightly recovery snapshots remain local-only; group changes require server acknowledgement.\n- Never activate group membership before the server validates and commits the local character import. Never resume solo writes after departure until the final server snapshot is received.
 - For details and acceptance tests, read `docs/OFFLINE-FIRST-ARCHITECTURE.md`.
