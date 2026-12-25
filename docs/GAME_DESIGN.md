@@ -1,44 +1,33 @@
 # Time By Pass — Game Design
 
-## Identity
-Time By Pass is an original High Fantasy RPG with its own setting, lore, map, characters, factions, rules and visual identity. It is separate from Zelda Traveler and must not reuse Zelda-specific content.
+## Ταυτότητα και εμφάνιση
+Το Time By Pass είναι πρωτότυπο High Fantasy RPG με δικό του κόσμο, χάρτη, λαούς, ονόματα, χαρακτήρες, μηχανισμούς και εικαστική ταυτότητα. Είναι πλήρως ξεχωριστό από το Zelda Traveler. Η αισθητική είναι σκοτεινή/πολυτελής fantasy με χρυσές λεπτομέρειες, έγχρωμες εικονογραφήσεις και διαφορετικό χαρακτήρα ανά βασίλειο. Ο χάρτης παραμένει το επίκεντρο· οι ενέργειες εμφανίζονται σε κάρτες, όχι σε 3D/action μάχη.
 
-## World map and navigation
-- The world map is the primary screen and full-screen background.
-- Four starting settlements are placed on the left side: Humans, Elves, Dwarves and Orcs.
-- The Great Chief is based in the central castle.
-- Lesser chiefs and monsters are distributed across the world.
-- The player travels freely from one map point to another. Travel itself does not consume energy.
-- Energy is consumed by activities. Exact energy capacity, regeneration and activity costs are not yet locked.
-- Selecting a point opens a card; map interaction is not real-time action combat.
+## Φυλές και κλάσεις
+- Νάνοι — Πολεμιστές: αντοχή, άμυνα, βαριά όπλα.
+- Ξωτικά — Τοξότες: ταχύτητα, ακρίβεια, επιθέσεις από απόσταση.
+- Άνθρωποι — Μάγοι: ξόρκια, στοιχειακή μαγεία, υποστήριξη.
+- Ορκ — Βάρβαροι/Berserkers: ωμή δύναμη, οργή, μεγάλη ζημιά.
+Κάθε φυλή έχει δικό της avatar και αφετηρία στην αριστερή πλευρά του χάρτη. Η σειρά των σημαιών από πάνω προς τα κάτω: Νάνοι, Ξωτικά, Άνθρωποι, Ορκ.
 
-## Hero
-The hero portrait opens the profile card. The profile is the central place for level, race, equipment/items, active skills, party and progression. Race selection and character creation still need implementation; the prototype must not silently assign a race.
+## Χάρτης και μετακίνηση
+Ο χάρτης είναι η κύρια οθόνη. Στο κεντρικό κάστρο βρίσκεται ο Μεγάλος Αρχηγός. Σε όλο τον υπόλοιπο κόσμο υπάρχουν τέρατα και μικρότεροι αρχηγοί. Η μετακίνηση από σημείο σε σημείο είναι ελεύθερη και δεν καταναλώνει ενέργεια. Οι δραστηριότητες καταναλώνουν ενέργεια.
 
-## Skills and combat
-- The player configures up to five active Skills in the profile.
-- When the player presses Attack, the game automatically chooses the strongest available attack among the active Skills.
-- In a party attack, the whole party participates, including members who are offline.
-- Each party member's damage is calculated separately and then aggregated against the enemy's shared health.
-- Enemy cards show level, characteristics, estimated difficulty, possible rewards and possible loot.
-- Exact combat formulas, statistics, damage, energy costs, defeat consequences and reward balance remain pending. Do not invent final values.
+## Ήρωας και Skills
+Ο παίκτης δημιουργεί ήρωα επιλέγοντας όνομα και φυλή. Η βασική κλάση καθορίζεται από τη φυλή. Στο προφίλ επιλέγει έως πέντε ενεργά Skills. Όταν επιλέγει επίθεση, το παιχνίδι χρησιμοποιεί αυτόματα την ισχυρότερη διαθέσιμη ενεργή επίθεση.
 
-## Exploration
-Exploration can produce random events, puzzles, secret passages, traps, ambushes, monsters and enemy groups, NPCs, information, stories, quests, treasures, rare items and hidden locations.
+## Μάχη
+Πρώτα εμφανίζεται κάρτα πληροφοριών εχθρού με επίπεδο, χαρακτηριστικά, εκτίμηση δυσκολίας, πιθανές ανταμοιβές και λάφυρα. Με την επιλογή «Μάχη» εμφανίζεται ξεχωριστή κάρτα αποτελέσματος. Η μάχη του τρέχοντος solo prototype εκτελεί γύρους και υπολογίζει ζημιά, νίκη/ήττα, XP και λάφυρα. Οι αριθμητικές παράμετροι είναι προσωρινές για δοκιμές και δεν αποτελούν τελικό balance.
 
-For a shared discovery:
-- Every participating member receives the basic reward.
-- The player who triggered the discovery receives extra XP, coins, a unique First Discoverer title and a special bonus.
-- The discovered location is revealed to all relevant players.
+Σε ομαδική επίθεση ενεργοποιείται όλη η ομάδα, ακόμη και μέλη που είναι offline. Η ζημιά υπολογίζεται ξεχωριστά για κάθε μέλος και αθροίζεται στην κοινή ζωή του εχθρού.
 
-## AI and Infinite Creation
-Use a hybrid model:
-- AI Creator proposes and generates original names, concepts, descriptions, stories, appearances, variations and new entities.
-- Game Rules Engine assigns and validates numerical properties: level, damage, defense, rarity, acquisition probabilities, balance and combat compatibility.
-- Every generated item, enemy, boss or ability receives a permanent unique ID.
-- Generated content must pass uniqueness, balance and compatibility checks before entering live game data.
+## Εξερεύνηση
+Πιθανά συμβάντα: τυχαία γεγονότα, γρίφοι, μυστικά περάσματα, παγίδες, ενέδρες, τέρατα/εχθρικές ομάδες, NPC, ιστορίες, αποστολές, θησαυροί, σπάνια αντικείμενα και κρυφές τοποθεσίες.
 
-## Long-term world scope
-The agreed direction includes multiple deities and faiths; branching stories and endings; AI-created and effectively unbounded quests; permanent world changes; dynamically expanding regions and dimensions; conquest and new kingdoms; multiple currencies and exchange rates; a dynamic economy; full guild systems; combined world-event triggers; and an autonomous world.
+Σε κοινή ανακάλυψη όλα τα μέλη παίρνουν τη βασική ανταμοιβή. Ο παίκτης που ενεργοποίησε την ανακάλυψη παίρνει επιπλέον XP, νομίσματα, τίτλο Πρώτου Ανακαλύπτη και ειδικό μπόνους. Η τοποθεσία αποκαλύπτεται σε όλους.
 
-These are approved design goals, not claims that the systems already exist.
+## AI Creator και Game Rules Engine
+Το AI Creator προτείνει πρωτότυπα ονόματα, ιδέες, περιγραφές, ιστορίες, εμφανίσεις και παραλλαγές. Το Game Rules Engine επικυρώνει μοναδικά IDs, αριθμητικά χαρακτηριστικά, ισορροπία, πιθανότητες και συμβατότητα. Το AI περιεχόμενο δεν γίνεται authoritative game data χωρίς validation. Η μόνιμη δημιουργία εικόνων όπλων/αντικειμένων είναι εγκεκριμένη κατεύθυνση, αλλά χρειάζεται εξωτερική υπηρεσία παραγωγής και αποθήκευσης.
+
+## Μακροπρόθεσμο όραμα
+Πολλαπλές θεότητες/πίστεις, διακλαδώσεις ιστορίας και τέλη, AI/Infinite Creation αποστολές, μόνιμες αλλαγές κόσμου, επεκτεινόμενες περιοχές/διαστάσεις, κατάκτηση και νέα βασίλεια, πολλαπλά νομίσματα και ισοτιμίες, δυναμική οικονομία, συντεχνίες, συνδυαστικά παγκόσμια γεγονότα και αυτόνομη λειτουργία κόσμου. Είναι συμφωνημένοι στόχοι σχεδιασμού, όχι ενεργά συστήματα του τρέχοντος build.
