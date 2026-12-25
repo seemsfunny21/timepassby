@@ -88,3 +88,12 @@
 - migration/rollback plan χωρίς αλλαγή ή διακοπή του Zelda login.
 
 Μέχρι τότε, ο Time By Pass client κρατά το auth provider ως injected interface. Δεν γίνεται deploy Edge Function που υποθέτει μη επιβεβαιωμένο token contract και δεν αλλάζει το Zelda production authentication.
+
+
+## 10. Verified shared Supabase implementation
+
+The approved shared project has now been identified as `zrbmsziipzabnniqcpav` (EU Central). It contains the existing Zelda player/session tables, the `zelda-account` Edge Function, and the shared `app-accounts` identity service. The same project also hosts Voltes, so Time By Pass must remain isolated with its own `timepassby_*` database objects.
+
+The existing common identity token is an opaque 64-character hexadecimal profile token stored hashed in `public.app_account_sessions`; it is not a Supabase Auth JWT. Time By Pass therefore authenticates its account Edge Function by hashing and checking that token server-side. The Edge Function uses `verify_jwt = false` only because it performs this explicit custom-session validation itself.
+
+The additive `public.timepassby_memberships` table is deployed with RLS enabled and grants only to `service_role`. The `timepassby-account` Edge Function is deployed and provides membership activation/session lookup. Existing Zelda authentication functions and game saves were not modified.
