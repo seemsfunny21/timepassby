@@ -22,16 +22,18 @@ describe("SharedAccountService", () => {
 
   it("calls the browser fetch function with its required global receiver by default", async () => {
     const storage = new MemoryStorage();
-    const fetchMock = vi.fn(async function (this: unknown) {
+    let callCount = 0;
+    const fetchMock = vi.fn(async function (this: unknown): Promise<Response> {
       expect(this).toBe(globalThis);
+      callCount += 1;
       return jsonResponse(
-        fetchMock.mock.calls.length === 1
+        callCount === 1
           ? { ok: true, profileToken: token, profile }
-          : fetchMock.mock.calls.length === 2
+          : callCount === 2
             ? { ok: true, profile }
             : { ok: true, profile, membership: { status: "active" }, linkedApps: [] }
       );
-    }) as unknown as typeof fetch;
+    });
     vi.stubGlobal("fetch", fetchMock);
     try {
       const service = new SharedAccountService({
