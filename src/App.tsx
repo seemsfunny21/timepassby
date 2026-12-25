@@ -8,6 +8,7 @@ import { CLASSES, RACES } from "./domain/character/character-catalog";
 import { createLocalCharacter } from "./application/character/create-local-character";
 import { advanceSoloJourney } from "./application/exploration/advance-solo-journey";
 import { COMMON_MAP_UNLOCK_AT, getJourneyLocation } from "./domain/exploration/journey-route";
+import { getStarterQuestProgress } from "./domain/exploration/starter-quest";
 import { sharedAccountService } from "./infrastructure/auth/runtime-account-service";
 import type { SharedAccountSession } from "./infrastructure/auth/shared-account-service";
 
@@ -31,7 +32,8 @@ function readJourneyView(character: CharacterSave) {
   return {
     movesCompleted,
     currentLocation: getJourneyLocation(currentLocationId),
-    commonMapUnlocked: journey.commonMapUnlocked === true
+    commonMapUnlocked: journey.commonMapUnlocked === true,
+    questProgress: getStarterQuestProgress(journey)
   };
 }
 
@@ -358,6 +360,22 @@ export default function App() {
                     <strong>{Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} / {COMMON_MAP_UNLOCK_AT}</strong>
                   </div>
                   <progress className="journey-progress" max={COMMON_MAP_UNLOCK_AT} value={Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} />
+                  <section className="starter-quest" aria-label="Ενεργή αποστολή">
+                    <p className="eyebrow">ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ</p>
+                    <h4>{journeyView.questProgress.title}</h4>
+                    <p>{journeyView.questProgress.description}</p>
+                    <ul>
+                      <li className={journeyView.questProgress.movesCompleted >= journeyView.questProgress.movesRequired ? "is-complete" : ""}>
+                        <span>Ακολούθησε το αρχαίο μονοπάτι</span>
+                        <strong>{journeyView.questProgress.movesCompleted}/{journeyView.questProgress.movesRequired}</strong>
+                      </li>
+                      <li className={journeyView.questProgress.landmarksDiscovered >= journeyView.questProgress.landmarksRequired ? "is-complete" : ""}>
+                        <span>Ανακάλυψε τα έξι ορόσημα</span>
+                        <strong>{journeyView.questProgress.landmarksDiscovered}/{journeyView.questProgress.landmarksRequired}</strong>
+                      </li>
+                    </ul>
+                    <p className="quest-reward">Ανταμοιβή: Πρόσβαση στον κοινό χάρτη · {journeyView.questProgress.completed ? "Ολοκληρώθηκε" : "Σε εξέλιξη"}</p>
+                  </section>
                   <p className="journey-location"><span>Τρέχουσα τοποθεσία</span><strong>{journeyView.currentLocation.name}</strong></p>
                   <p className="journey-description">{journeyView.commonMapUnlocked
                     ? "Η πύλη άνοιξε και καταγράφηκε το δικαίωμα πρόσβασης στον κοινό χάρτη. Η προβολή του χάρτη θα προστεθεί στο επόμενο στάδιο."
