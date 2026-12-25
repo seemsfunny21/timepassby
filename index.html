@@ -4,36 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11130f">
-  <meta name="description" content="Time By Pass — ένα πρωτότυπο fantasy RPG με επίκεντρο τον χάρτη και τις κάρτες.">
+  <meta name="description" content="Time By Pass — πρωτότυπο High Fantasy RPG με χάρτη, εξερεύνηση και μάχες με κάρτες.">
   <title>Time By Pass</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="world" aria-label="Χάρτης του κόσμου">
     <div class="world-shade" aria-hidden="true"></div>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>TIME BY PASS</span></div>
-      <div class="world-status"><span class="status-dot"></span> Ελεύθερη μετακίνηση · Ενέργεια στις δραστηριότητες</div>
+      <div class="brand"><span class="brand-mark">✦</span><span>TIME BY PASS</span></div>
+      <div class="world-status"><span class="status-dot"></span><span id="world-status-text">Ελεύθερη μετακίνηση · ενέργεια στις δραστηριότητες</span></div>
       <nav class="top-nav" aria-label="Κεντρικό μενού">
         <button class="top-nav-button" id="open-profile" type="button">Προφίλ</button>
         <button class="top-nav-button" id="open-team" type="button">Ομάδα</button>
         <button class="top-nav-button" id="open-races" type="button">Φυλές</button>
-        <button class="top-nav-button" id="open-events" type="button">Μελλοντικά γεγονότα</button>
+        <button class="top-nav-button" id="open-events" type="button">Γεγονότα</button>
       </nav>
     </header>
 
     <aside class="hero-rail">
-      <section class="travel-card card-surface" aria-live="polite">
-        <span class="eyebrow">ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ</span>
-        <strong id="current-location">Επίλεξε αφετηρία</strong>
-        <span class="travel-rule">Η μετακίνηση στον χάρτη δεν καταναλώνει ενέργεια.</span>
+      <section class="travel-card card-surface">
+        <span class="eyebrow">ΗΡΩΑΣ</span>
+        <div class="rail-hero"><img id="rail-avatar" src="assets/races/human-mage.svg" alt="" /><div><strong id="rail-name">Νέος ταξιδιώτης</strong><small id="rail-class">Δημιούργησε ήρωα</small></div></div>
+        <div class="rail-stat"><span>Ζωή</span><strong id="rail-hp">—</strong></div><div class="meter"><i id="rail-hp-meter"></i></div>
+        <div class="rail-stat"><span>Ενέργεια</span><strong id="rail-energy">—</strong></div><div class="meter energy-meter"><i id="rail-energy-meter"></i></div>
+        <div class="rail-stat"><span>Χρυσός</span><strong id="rail-gold">—</strong></div>
       </section>
-      <div class="rail-note card-surface">
-        <span class="eyebrow">ΕΞΕΡΕΥΝΗΣΗ</span>
-        <strong>Ο κόσμος σε περιμένει</strong>
-        <span>Επίλεξε έναν οικισμό, έναν εχθρό ή μια τοποθεσία στον χάρτη.</span>
-      </div>
+      <section class="rail-note card-surface">
+        <span class="eyebrow">ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ</span><strong id="current-location">Επίλεξε αφετηρία</strong>
+        <span>Η μετακίνηση είναι ελεύθερη και δεν καταναλώνει ενέργεια.</span>
+      </section>
     </aside>
 
     <section class="map-markers" aria-label="Τοποθεσίες και αντίπαλοι">
@@ -41,23 +43,33 @@
       <div class="settlement settlement-elf" aria-hidden="true">Ξωτικά</div>
       <div class="settlement settlement-dwarf" aria-hidden="true">Νάνοι</div>
       <div class="settlement settlement-fourth" aria-hidden="true">Ορκ</div>
+      <button class="home-point map-point" data-location="dwarf-home" aria-label="Οικισμός Νάνων"></button>
+      <button class="home-point map-point" data-location="elf-home" aria-label="Οικισμός Ξωτικών"></button>
+      <button class="home-point map-point" data-location="human-home" aria-label="Οικισμός Ανθρώπων"></button>
+      <button class="home-point map-point" data-location="orc-home" aria-label="Οικισμός Ορκ"></button>
 
       <button class="enemy-marker enemy-1 map-point" data-enemy="wolf" data-location="shadow-wood" type="button" aria-label="Λύκος των Σκιών"><span>🐺</span></button>
       <button class="enemy-marker enemy-2 map-point" data-enemy="ogre" data-location="rock-pass" type="button" aria-label="Τρολ των Βράχων"><span>👹</span></button>
       <button class="enemy-marker enemy-3 map-point" data-enemy="wraith" data-location="mist-marsh" type="button" aria-label="Στοιχειό της Ομίχλης"><span>👻</span></button>
       <button class="enemy-marker enemy-4 map-point" data-enemy="captain" data-location="watchtower" type="button" aria-label="Φρουρός-Αρχηγός"><span>♛</span></button>
       <button class="enemy-marker enemy-5 map-point" data-enemy="beast" data-location="ancient-vale" type="button" aria-label="Αρχαίο Θηρίο"><span>🐉</span></button>
-
-      <button class="great-castle map-point" data-location="great-castle" data-title="Το Κεντρικό Κάστρο" data-kind="castle" type="button">
+      <button class="explore-marker explore-1 map-point" data-location="whispering-grove" type="button" aria-label="Άλσος των Ψιθύρων">✧</button>
+      <button class="explore-marker explore-2 map-point" data-location="forgotten-shrine" type="button" aria-label="Ξεχασμένο Ιερό">⌖</button>
+      <button class="explore-marker explore-3 map-point" data-location="old-market" type="button" aria-label="Παλιό Παζάρι">⚒</button>
+      <button class="great-castle map-point" data-enemy="chieftain" data-location="great-castle" type="button">
         <span class="castle-icon">♜</span><strong>Κάστρο</strong><small>Ο Μεγάλος Αρχηγός</small>
       </button>
       <div class="traveler-token" id="traveler-token" aria-hidden="true" hidden>⚔</div>
     </section>
 
+    <nav class="quick-nav card-surface" aria-label="Εργαλεία ήρωα">
+      <button data-panel="skills" type="button"><span>✦</span>Skills</button>
+      <button data-panel="inventory" type="button"><span>◈</span>Αντικείμενα</button>
+      <button data-panel="quests" type="button"><span>⚑</span>Αποστολές</button>
+      <button data-panel="codex" type="button"><span>▤</span>Χρονικό</button>
+    </nav>
     <footer class="map-legend card-surface">
-      <span><i class="legend-home"></i> Αφετηρίες φυλών</span>
-      <span><i class="legend-enemy"></i> Εχθροί</span>
-      <span><i class="legend-chief"></i> Μεγάλος Αρχηγός</span>
+      <span><i class="legend-home"></i> Φυλές</span><span><i class="legend-enemy"></i> Εχθροί</span><span><i class="legend-chief"></i> Αρχηγός</span><span><i class="legend-discover"></i> Εξερεύνηση</span>
     </footer>
   </main>
 
@@ -67,5 +79,6 @@
       <div id="modal-content"></div>
     </section>
   </div>
+  <noscript>Για να παίξεις το Time By Pass χρειάζεται ενεργοποιημένη JavaScript.</noscript>
 </body>
 </html>
