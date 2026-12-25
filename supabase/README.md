@@ -3,6 +3,12 @@
 This folder contains versioned Time By Pass database migrations and Edge
 Functions for the shared Zelda/Time By Pass Supabase project.
 
+## Target project
+
+The verified shared Supabase project is `zrbmsziipzabnniqcpav` (EU Central). It already contains the Zelda Traveler account/session service and the shared `app-accounts` identity service. This same project also hosts Voltes; Time By Pass therefore uses strictly namespaced tables and never alters existing Zelda or Voltes game-state tables.
+
+The browser uses only the public `sb_publishable_...` key. The service-role key remains an Edge Function secret and must never enter the client build.
+
 ## Isolation
 
 - The shared identity is stored in the existing `public.app_account_*` tables.
