@@ -56,6 +56,8 @@ button:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offs
 .rail-note span:last-child { color: var(--color-muted); font: 11px/1.5 var(--font-ui); }
 .map-markers { position: absolute; inset: 0; }
 .map-point { cursor: pointer; }
+.traveler-token { position: absolute; z-index: 5; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--color-gold-bright); border-radius: 50%; color: #17170f; background: var(--color-gold-bright); box-shadow: 0 0 0 5px rgba(240,217,156,.2), 0 5px 16px #000b; font-size: 19px; pointer-events: none; transform: translate(-50%,-50%); transition: left .45s ease, top .45s ease; }
+.traveler-token[hidden] { display: none; }
 .map-point.is-current { outline: 2px solid var(--color-gold-bright); outline-offset: 3px; }
 .settlement.is-current .marker-icon { background: rgba(215,184,117,.28); box-shadow: 0 0 18px rgba(215,184,117,.35); }
 .enemy-marker.is-current { box-shadow: 0 0 0 3px rgba(240,217,156,.22), 0 0 22px rgba(215,184,117,.45); }
