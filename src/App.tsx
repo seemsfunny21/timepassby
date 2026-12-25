@@ -1,16 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ensureDailyActionPool, startDailyActionResetScheduler } from "./infrastructure/local/daily-action-service";
 import { getGameplayMode, getLocalCharacter } from "./infrastructure/local/solo-save-service";
 import { ensureNightlyBackup, startNightlyBackupScheduler } from "./infrastructure/local/backup-service";
-import type { DailyActionPool } from "./domain/actions/daily-actions";
 import type { CharacterSave } from "./domain/character/local-save-types";
 import { CLASSES, RACES } from "./domain/character/character-catalog";
 import { createLocalCharacter } from "./application/character/create-local-character";
-import { advanceSoloJourney } from "./application/exploration/advance-solo-journey";
-import { COMMON_MAP_UNLOCK_AT, getJourneyLocation } from "./domain/exploration/journey-route";
-import { getStarterQuestProgress } from "./domain/exploration/starter-quest";
 import { sharedAccountService } from "./infrastructure/auth/runtime-account-service";
 import type { SharedAccountSession } from "./infrastructure/auth/shared-account-service";
+import { WorldMapPanel } from "./components/WorldMapPanel";
 
 function payloadText(character: CharacterSave, key: string): string {
   const value = character.payload[key];
@@ -22,23 +18,7 @@ function payloadNumber(character: CharacterSave, key: string): number {
   return typeof value === "number" ? value : 0;
 }
 
-function readJourneyView(character: CharacterSave) {
-  const value = character.payload.journey;
-  const journey = value && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {};
-  const movesCompleted = typeof journey.movesCompleted === "number" ? journey.movesCompleted : 0;
-  const currentLocationId = typeof journey.currentLocationId === "string" ? journey.currentLocationId : "homeland";
-  return {
-    movesCompleted,
-    currentLocation: getJourneyLocation(currentLocationId),
-    commonMapUnlocked: journey.commonMapUnlocked === true,
-    questProgress: getStarterQuestProgress(journey)
-  };
-}
-
 export default function App() {
-  const [pool, setPool] = useState<DailyActionPool | null>(null);
   const [mode, setMode] = useState<"solo" | "group">("solo");
   const [backupStatus, setBackupStatus] = useState("Σύνδεσε τον λογαριασμό σου για να ανοίξει η προσωπική αποθήκευση.");
   const [storageReady, setStorageReady] = useState(false);
@@ -56,8 +36,6 @@ export default function App() {
   const [classId, setClassId] = useState("warrior");
   const [characterBusy, setCharacterBusy] = useState(false);
   const [characterMessage, setCharacterMessage] = useState("");
-  const [journeyBusy, setJourneyBusy] = useState(false);
-  const [journeyMessage, setJourneyMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -81,7 +59,6 @@ export default function App() {
   useEffect(() => {
     const profileId = account?.membership?.status === "active" ? account.profile.id : null;
     if (!authReady || !profileId) {
-      setPool(null);
       setCharacter(null);
       setCharacterReady(true);
       setStorageReady(false);
@@ -97,10 +74,8 @@ export default function App() {
         setMode(currentMode);
         if (currentMode === "solo") {
           const backup = await ensureNightlyBackup(profileId);
-          const currentPool = await ensureDailyActionPool(profileId);
           const currentCharacter = await getLocalCharacter(profileId);
           if (!active) return;
-          setPool(currentPool);
           setCharacter(currentCharacter ?? null);
           setCharacterReady(true);
           setBackupStatus(
@@ -109,8 +84,7 @@ export default function App() {
               : "Η τοπική αποθήκευση είναι ενημερωμένη."
           );
         } else {
-          setPool(null);
-          setCharacter(await getLocalCharacter(profileId) ?? null);
+              setCharacter(await getLocalCharacter(profileId) ?? null);
           setCharacterReady(true);
           setBackupStatus("Η προσωπική πρόοδος ακολουθεί την επιβεβαιωμένη ομαδική κατάσταση του server.");
         }
@@ -126,9 +100,6 @@ export default function App() {
     setCharacterReady(false);
     void refresh();
     const stopBackupScheduler = startNightlyBackupScheduler(profileId, () => { void refresh(); });
-    const stopActionScheduler = startDailyActionResetScheduler(profileId, (nextPool) => {
-      if (active) setPool(nextPool);
-    });
     const onVisibility = () => {
       if (document.visibilityState === "visible") void refresh();
     };
@@ -137,7 +108,6 @@ export default function App() {
     return () => {
       active = false;
       stopBackupScheduler();
-      stopActionScheduler();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [authReady, account?.profile.id, account?.membership?.status]);
@@ -196,27 +166,6 @@ export default function App() {
     }
   }
 
-  async function continueJourney() {
-    if (!account || !character || journeyBusy || mode !== "solo") return;
-    setJourneyBusy(true);
-    setJourneyMessage("");
-    try {
-      const result = await advanceSoloJourney(account.profile.id);
-      setCharacter(result.character);
-      setPool(await ensureDailyActionPool(account.profile.id));
-      setJourneyMessage(
-        result.commonMapUnlocked
-          ? "Η πύλη άνοιξε. Καταγράφηκε η πρόσβαση στον κοινό χάρτη."
-          : result.revealedLocation
-            ? "Ανακαλύφθηκε νέα τοποθεσία: " + result.revealedLocation.name
-            : "Η εξερεύνηση συνεχίζεται. Κάθε τέταρτη κίνηση αποκαλύπτει νέο τόπο."
-      );
-    } catch (error) {
-      setJourneyMessage(error instanceof Error ? error.message : "Η εξερεύνηση δεν ολοκληρώθηκε.");
-    } finally {
-      setJourneyBusy(false);
-    }
-  }
 
   async function submitCharacter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -231,7 +180,6 @@ export default function App() {
         classId
       });
       setCharacter(created);
-      setPool(await ensureDailyActionPool(account.profile.id));
       setCharacterMessage("Ο χαρακτήρας δημιουργήθηκε και αποθηκεύτηκε τοπικά.");
     } catch (error) {
       setCharacterMessage(error instanceof Error ? error.message : "Δεν ήταν δυνατή η δημιουργία χαρακτήρα.");
@@ -240,7 +188,6 @@ export default function App() {
     }
   }
 
-  const journeyView = character ? readJourneyView(character) : null;
   const selectedRace = RACES.find((race) => race.id === raceId);
   const selectedClass = CLASSES.find((item) => item.id === classId);
   const hasActiveMembership = account?.membership?.status === "active";
@@ -359,45 +306,7 @@ export default function App() {
                 ))}
               </div>
               <p className="character-footnote">XP: {payloadNumber(character, "experience")} · Αποθήκευση: {mode === "solo" ? "Τοπική" : "Server"}</p>
-              {journeyView && (
-                <div className="journey-panel">
-                  <div className="journey-heading">
-                    <div>
-                      <p className="eyebrow">ΠΡΟΣΩΠΙΚΗ ΕΞΕΡΕΥΝΗΣΗ</p>
-                      <h3>{journeyView.commonMapUnlocked ? "Ο κοινός χάρτης είναι ανοιχτός" : "Το μονοπάτι προς τον κοινό κόσμο"}</h3>
-                    </div>
-                    <strong>{Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} / {COMMON_MAP_UNLOCK_AT}</strong>
-                  </div>
-                  <progress className="journey-progress" max={COMMON_MAP_UNLOCK_AT} value={Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} />
-                  <section className="starter-quest" aria-label="Ενεργή αποστολή">
-                    <p className="eyebrow">ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ</p>
-                    <h4>{journeyView.questProgress.title}</h4>
-                    <p>{journeyView.questProgress.description}</p>
-                    <ul>
-                      <li className={journeyView.questProgress.movesCompleted >= journeyView.questProgress.movesRequired ? "is-complete" : ""}>
-                        <span>Ακολούθησε το αρχαίο μονοπάτι</span>
-                        <strong>{journeyView.questProgress.movesCompleted}/{journeyView.questProgress.movesRequired}</strong>
-                      </li>
-                      <li className={journeyView.questProgress.landmarksDiscovered >= journeyView.questProgress.landmarksRequired ? "is-complete" : ""}>
-                        <span>Ανακάλυψε τα έξι ορόσημα</span>
-                        <strong>{journeyView.questProgress.landmarksDiscovered}/{journeyView.questProgress.landmarksRequired}</strong>
-                      </li>
-                    </ul>
-                    <p className="quest-reward">Ανταμοιβή: Πρόσβαση στον κοινό χάρτη · {journeyView.questProgress.completed ? "Ολοκληρώθηκε" : "Σε εξέλιξη"}</p>
-                  </section>
-                  <p className="journey-location"><span>Τρέχουσα τοποθεσία</span><strong>{journeyView.currentLocation.name}</strong></p>
-                  <p className="journey-description">{journeyView.commonMapUnlocked
-                    ? "Η πύλη άνοιξε και καταγράφηκε το δικαίωμα πρόσβασης στον κοινό χάρτη. Η προβολή του χάρτη θα προστεθεί στο επόμενο στάδιο."
-                    : journeyView.currentLocation.description + " Χρειάζονται " + (COMMON_MAP_UNLOCK_AT - journeyView.movesCompleted) + " ακόμη κινήσεις για να ανοίξει ο κοινός χάρτης."}</p>
-                  {!journeyView.commonMapUnlocked && (
-                    <button className="gold-button journey-button" type="button" onClick={continueJourney} disabled={journeyBusy || mode !== "solo" || !pool || pool.remaining < 1}>
-                      {journeyBusy ? "Εξερεύνηση…" : "Συνέχισε την εξερεύνηση · 1 κίνηση"}
-                    </button>
-                  )}
-                  {journeyMessage && <p className="account-feedback">{journeyMessage}</p>}
-                  <small className="journey-rule">Κάθε τέταρτη κίνηση αποκαλύπτει ένα νέο ορόσημο. Η πρόοδος είναι προσωπική και αποθηκεύεται τοπικά.</small>
-                </div>
-              )}
+              <WorldMapPanel profileId={account!.profile.id} mode={mode} onCharacterChange={setCharacter} />
             </>
           ) : (
             <>
@@ -442,11 +351,6 @@ export default function App() {
 
       <section className="status-grid" aria-live="polite">
         <article className="status-card">
-          <span className="card-label">Ημερήσιες κινήσεις</span>
-          <strong className="action-count">{hasActiveMembership && mode === "solo" && pool ? pool.remaining : "—"}<small> / 24</small></strong>
-          <p>{mode === "solo" ? "Πλήρης ανανέωση στις 00:00 · Europe/Athens" : "Επιβεβαιώνεται από τον server"}</p>
-        </article>
-        <article className="status-card">
           <span className="card-label">Τοπικό αντίγραφο</span>
           <strong className="status-value">{storageReady ? "Ενεργό" : "Αναμονή"}</strong>
           <p>{backupStatus}</p>
@@ -458,17 +362,17 @@ export default function App() {
         <ul>
           <li>Προσωπικός χαρακτήρας με απομόνωση δεδομένων ανά λογαριασμό.</li>
           <li>Τοπική βάση IndexedDB και νυχτερινά αντίγραφα ασφαλείας.</li>
-          <li>24 κινήσεις που ανανεώνονται κάθε μεσάνυχτα στην ώρα Ελλάδας.</li>
+          <li>Νέο απόθεμα 12 ενεργειών ημερησίως για μάχες και εξερεύνηση.</li>
           <li>Κοινή ταυτότητα με ανεξάρτητη συμμετοχή Time By Pass.</li>
           <li>Offline app shell μέσω PWA και Service Worker.</li>
         </ul>
         <p className="muted-note">
-          Η δημιουργία χαρακτήρα είναι το πρώτο solo βήμα. Οι μάχες, οι αποστολές
-          και η ομαδική λειτουργία θα προστεθούν με server-side επικύρωση.
+          Η solo έκδοση περιλαμβάνει πλέον χάρτη, ταξίδι με χρόνο, εξερεύνηση και μάχες.
+          Οι κοινές ενέργειες ομάδας παραμένουν υπό ανάπτυξη με server-side επικύρωση.
         </p>
       </section>
 
-      <footer className="app-footer">TIME BY PASS · FOUNDATION 0.3</footer>
+      <footer className="app-footer">TIME BY PASS · WORLD MAP PLAYTEST 0.4</footer>
     </main>
   );
 }
