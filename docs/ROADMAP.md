@@ -29,9 +29,10 @@
 **Έξοδος:** ασφαλές backend foundation, χωρίς gameplay assumptions.
 
 ## Φάση 2 — Πρώτο playable vertical slice
-- [ ] Εγγραφή/σύνδεση.
-- [ ] Δημιουργία ενός χαρακτήρα.
-- [ ] Προφίλ, φυλή, κλάση, βασικά stats.
+- [x] Εγγραφή/σύνδεση μέσω του κοινού app-accounts service και ανεξάρτητο Time By Pass membership.
+- [x] Δημιουργία ενός τοπικού χαρακτήρα ανά κοινό profile.
+- [x] Αρχικό προφίλ, φυλή, κλάση και επτά ουδέτερα βασικά stats.
+- [x] Απομόνωση χαρακτήρα, action pool, mode και backup ανά account profile.
 - [ ] Action points και μία αρχική αποστολή.
 - [ ] Ένας NPC εχθρός και μία card-based μάχη.
 - [ ] Server-side υπολογισμός αποτελέσματος.
@@ -115,7 +116,8 @@
 - [ ] Define authenticated command outbox, idempotency and retry behavior.
 - [ ] Define server acknowledgements, entity versions and conflict UX.
 - [ ] Implement server-authoritative combat command and compact battle report.
-- [ ] Test offline startup, queued commands, reconnect, lost responses and account switching.
+- [ ] Test offline startup, queued commands, reconnect and lost responses.
+- [x] Add automated account-switch isolation tests for local characters, daily actions and backups.
 - [ ] Run ten-player concurrent attack and synchronization measurements.
 
 **Exit criteria:** local app-shell and read-model behavior is verified on desktop/mobile; queued commands survive restart; server results cannot be duplicated; cross-device recovery works. This foundation is required before broad gameplay implementation.
@@ -128,7 +130,7 @@
 - [x] Approve local-only persistence for solo actions/progression.
 - [x] Approve Supabase synchronization for group/shared actions.
 - [x] Decide one-character solo/group progression continuity and validated transition policy (D-008).
-- [ ] Define separate IndexedDB schemas/namespaces for solo-local and group-cached state.
+- [x] Define separate IndexedDB schemas/namespaces for solo-local and group-cached state, with profile-scoped character, daily action and backup records.
 - [ ] Add network-spy tests proving solo actions make no Supabase requests.
 - [ ] Add server acknowledgement/idempotency tests for group actions.
 
