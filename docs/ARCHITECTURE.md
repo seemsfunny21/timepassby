@@ -36,7 +36,7 @@
 - **RLS:** row-level access policies για κάθε exposed table, συμπεριλαμβανομένου του διαχωρισμού ανά εφαρμογή.
 - **Edge Functions ή ισοδύναμο server runtime:** command handlers, validation, orchestration, AI gateway.
 - **Realtime:** μόνο για κατάλληλες ειδοποιήσεις/ενημερώσεις, όχι ως μοναδική πηγή αλήθειας.
-- **Storage:** εικόνες χαρακτήρων, αντικειμένων, τεράτων, περιοχών και Bosses.
+- **Storage:** δεν αποτελεί προεπιλεγμένη αποθήκη για στατικά assets. Εξετάζεται μόνο για αρχεία που ανεβαίνουν δυναμικά από χρήστες, ιδιωτικά αρχεία ή μεγάλα runtime-generated assets που δεν είναι πρακτικό να εκδοθούν μέσω Git· απαιτούνται σαφή όρια πρόσβασης, lifecycle και κόστους. Τα στατικά/εγκεκριμένα assets παραμένουν στο Git ή σε ειδικό asset hosting όταν το μέγεθος το επιβάλλει.
 - **Scheduled jobs/queues:** περιοδικά ή καθυστερημένα world events, reminders και background processing, όπου είναι διαθέσιμα και οικονομικά.
 
 ### AI / Infinite Creation
