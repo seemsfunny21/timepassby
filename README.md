@@ -33,3 +33,14 @@
 ## Offline-first architecture
 
 The desktop and mobile clients are designed to work from local cached assets and IndexedDB read models, with a durable command outbox and server-authoritative synchronization. See [Offline-First Architecture](docs/OFFLINE-FIRST-ARCHITECTURE.md). This is an approved design direction, not yet an implemented feature.
+
+
+## Approved client stack and gameplay persistence
+
+- **Client:** React + TypeScript + Vite.
+- **Offline/PWA:** Service Worker + Cache API for app/static assets.
+- **Local database:** Dexie over IndexedDB.
+- **Solo:** local-only persistence; no routine Supabase writes.
+- **Group/shared:** Supabase server-authoritative commands and results.
+
+The solo-to-group progression transfer policy remains to be decided before implementation. See [Offline-First Architecture](docs/OFFLINE-FIRST-ARCHITECTURE.md).
