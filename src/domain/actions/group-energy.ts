@@ -16,6 +16,7 @@ export interface GroupEnergyLedger {
   dailyBaseline: number;
   updatedAt: string;
   entries: GroupEnergyEntry[];
+  processedActionIds: string[];
 }
 
 export interface GroupEnergyConfig {
@@ -32,7 +33,8 @@ export function createGroupEnergy(now: Date, config: GroupEnergyConfig): GroupEn
     capacity: config.capacity,
     dailyBaseline: config.dailyBaseline,
     updatedAt: now.toISOString(),
-    entries: grant ? [{ id:"daily:" + getAthensDayKey(now), kind:"daily-grant", amount:grant, memberId:null, reason:"Ημερήσια βασική αναπλήρωση", createdAt:now.toISOString() }] : []
+    entries: grant ? [{ id:"daily:" + getAthensDayKey(now), kind:"daily-grant", amount:grant, memberId:null, reason:"Ημερήσια βασική αναπλήρωση", createdAt:now.toISOString() }] : [],
+    processedActionIds: []
   };
 }
 
@@ -53,7 +55,8 @@ export function refreshGroupEnergy(current: GroupEnergyLedger, now: Date): Group
     dayKey:getAthensDayKey(now),
     balance,
     updatedAt:now.toISOString(),
-    entries:entry.amount > 0 ? [...current.entries, entry] : current.entries
+    entries:entry.amount > 0 ? [...current.entries, entry] : current.entries,
+    processedActionIds: current.processedActionIds
   };
 }
 
@@ -63,10 +66,10 @@ export function applyGroupEnergyEntry(
 ): GroupEnergyLedger {
   if (!entry.id || !entry.reason.trim()) throw new Error("Η ομαδική μεταβολή χρειάζεται αναγνωριστικό και αιτιολογία.");
   if (!Number.isInteger(entry.amount) || entry.amount <= 0) throw new RangeError("Η ποσότητα ενέργειας πρέπει να είναι θετικός ακέραιος.");
-  if (current.entries.some((item) => item.id === entry.id)) return current;
+  if (current.processedActionIds.includes(entry.id) || current.entries.some((item) => item.id === entry.id)) return current;
   const balance = entry.kind === "spent" ? current.balance - entry.amount : Math.min(current.capacity, current.balance + entry.amount);
   if (entry.kind === "spent" && balance < 0) throw new Error("Δεν υπάρχει αρκετή ομαδική ενέργεια.");
-  return { ...current, balance, updatedAt:entry.createdAt, entries:[...current.entries, entry] };
+  return { ...current, balance, updatedAt:entry.createdAt, entries:[...current.entries, entry], processedActionIds:[...current.processedActionIds, entry.id] };
 }
 
 function validateConfig(config: GroupEnergyConfig): void {
@@ -94,7 +97,7 @@ export function payForGroupActivity(
 ): GroupActivityPayment {
   if (!Number.isInteger(cost) || cost <= 0) throw new RangeError("Το κόστος της ομαδικής δραστηριότητας πρέπει να είναι θετικό.");
   if (!actionId) throw new Error("Απαιτείται αναγνωριστικό ομαδικής ενέργειας.");
-  if (current.entries.some((entry) => entry.id === actionId)) {
+  if (current.processedActionIds.includes(actionId) || current.entries.some((entry) => entry.id === actionId)) {
     return { ledger: current, groupEnergySpent: 0, personalDeductions: [] };
   }
   const groupEnergySpent = Math.min(current.balance, cost);
@@ -122,6 +125,6 @@ export function payForGroupActivity(
         reason: "Ομαδική δραστηριότητα",
         createdAt: now.toISOString()
       })
-    : current;
+    : { ...current, updatedAt:now.toISOString(), processedActionIds:[...current.processedActionIds, actionId] };
   return { ledger, groupEnergySpent, personalDeductions };
 }
