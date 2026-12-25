@@ -9,10 +9,10 @@ const enemies = {
   beast: { name: "Αρχαίο Θηρίο", kind: "Τέρας", icon: "🐉", level: 12, health: "Πολύ υψηλή", attack: "Καταστροφικές επιθέσεις", defense: "Υψηλή", difficulty: "Εξαιρετικά δύσκολη", reward: "Σπάνια ανταμοιβή", loot: "Άγνωστο" }
 };
 const races = {
-  human: { name: "Άνθρωποι", home: "Οικισμός Ανθρώπων", icon: "⌂" },
-  elf: { name: "Ξωτικά", home: "Οικισμός Ξωτικών", icon: "⌂" },
-  dwarf: { name: "Νάνοι", home: "Οικισμός Νάνων", icon: "⌂" },
-  orc: { name: "Ορκ", home: "Οικισμός Ορκ", icon: "⌂" }
+  dwarf: { name: "Νάνοι", home: "Οικισμός Νάνων", className: "Πολεμιστής", avatar: "assets/races/dwarf-warrior.svg", role: "Αντοχή, άμυνα και βαριά όπλα." },
+  elf: { name: "Ξωτικά", home: "Οικισμός Ξωτικών", className: "Τοξότης", avatar: "assets/races/elf-archer.svg", role: "Ταχύτητα, ακρίβεια και επιθέσεις από απόσταση." },
+  human: { name: "Άνθρωποι", home: "Οικισμός Ανθρώπων", className: "Μάγος", avatar: "assets/races/human-mage.svg", role: "Ξόρκια, στοιχειακή μαγεία και υποστήριξη." },
+  orc: { name: "Ορκ", home: "Οικισμός Ορκ", className: "Βάρβαρος", avatar: "assets/races/orc-berserker.svg", role: "Ωμή δύναμη, οργή και ισχυρά χτυπήματα." }
 };
 const locations = {
   "human-home": { name: "Οικισμός Ανθρώπων", description: "Η αφετηρία της φυλής των Ανθρώπων." },
@@ -115,20 +115,22 @@ function showBattleResult() {
   document.getElementById("finish-battle").addEventListener("click", closeCard);
 }
 function showProfile() {
+  const raceCards = Object.values(races).map(race => `
+    <article class="race-card">
+      <img class="race-avatar" src="${race.avatar}" alt="Πορτρέτο φυλής ${race.name}">
+      <div class="race-copy">
+        <strong>${race.name}</strong>
+        <span>Βασική κλάση: ${race.className}</span>
+        <small>${race.role}</small>
+      </div>
+    </article>`).join("");
   openCard(`
     <div class="eyebrow">ΠΡΟΦΙΛ ΗΡΩΑ</div>
-    <h2 class="card-title" id="modal-title">Ο ήρωάς σου</h2>
-    <p class="card-subtitle">Η προσωπική σου κάρτα περιπέτειας</p>
-    <div class="profile-art" aria-hidden="true">⚔</div>
-    <div class="profile-list">
-      <div class="profile-row"><span>Επίπεδο</span><strong>1</strong></div>
-      <div class="profile-row"><span>Φυλή</span><strong>Δεν έχει επιλεγεί</strong></div>
-      <div class="profile-row"><span>Αφετηρίες φυλών</span><strong>Άνθρωποι · Ξωτικά · Νάνοι · Ορκ</strong></div>
-      <div class="profile-row"><span>Αντικείμενα</span><strong>—</strong></div>
-      <div class="profile-row"><span>Ομάδα</span><strong>Δεν υπάρχει ομάδα</strong></div>
-      <div class="profile-row"><span>Εμπειρία</span><strong>0 XP</strong></div>
-    </div>
-    <div class="card-section"><p>Τα στοιχεία του προφίλ είναι προσωρινά μέχρι να υλοποιηθούν η δημιουργία ήρωα και η αποθήκευση προόδου.</p></div>
+    <h2 class="card-title" id="modal-title">Οι φυλές του κόσμου</h2>
+    <p class="card-subtitle">Κάθε φυλή έχει υποχρεωτική βασική κλάση.</p>
+    <div class="race-grid">${raceCards}</div>
+    <div class="card-section"><h3>Κανόνας επιλογής</h3><p>Νάνοι — Πολεμιστές · Ξωτικά — Τοξότες · Άνθρωποι — Μάγοι · Ορκ — Βάρβαροι. Οι κλάσεις είναι δεσμευμένες στη φυλή και δεν επιλέγονται ανεξάρτητα.</p></div>
+    <div class="card-section"><p>Αυτή είναι η πρώτη οπτική παρουσίαση των φυλών. Η πραγματική δημιουργία χαρακτήρα, η επιλογή φυλής και η αποθήκευση προόδου δεν έχουν υλοποιηθεί ακόμη.</p></div>
     <div class="card-actions"><button class="action-button secondary" id="close-profile" type="button">Κλείσιμο</button></div>`);
   document.getElementById("close-profile").addEventListener("click", closeCard);
 }
