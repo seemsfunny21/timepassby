@@ -52,10 +52,25 @@ This file records durable project decisions. Do not delete superseded entries; u
   - A local solo result is not automatically trusted as a group result.
   - Group actions are not confirmed until the server acknowledges them.
   - Solo-local progress is device-bound and may be lost if browser storage is cleared or the device is lost.
-  - The solo-to-group import/transfer policy is unresolved and must be decided before implementing any transfer.
+  - The one-character transition and import protocol is defined by D-008; follow that decision rather than creating separate progression tracks.
 
 ### D-007 — Client technology baseline
 - **Status:** Approved
 - **Decision:** Use React + TypeScript + Vite for the web client, PWA/Service Worker for installability and offline application-shell caching, Dexie over IndexedDB for local persistence, and Supabase for authenticated shared/server-authoritative data.
 - **Reason:** A single responsive web codebase for desktop and mobile, with mature tooling for local-first behavior and structured TypeScript domain boundaries.
 - **Constraints:** Confirm current package versions and browser support during project bootstrap; do not create framework code until the bootstrap task begins. Keep all styling in the single canonical `src/styles/main.css`.
+
+
+### D-008 — One character with local solo saves and server-synchronized group mode
+- **Status:** Approved
+- **Decision:** A player has one character and one continuous personal progression track in both solo and group play. In solo mode, personal progression is saved locally in IndexedDB without routine Supabase writes. A local backup snapshot is created once each night ahead of the player's next 24-hour action-renewal boundary, retaining earlier recovery points. Before joining a group, the client pauses solo mutations and synchronizes a consistent local snapshot to the server; the group membership becomes active only after server validation and acknowledgement. While in a group, group/shared changes are server-authoritative. When leaving, the server confirms the membership transition and returns the final authoritative personal-character snapshot; local solo saving then resumes.
+- **Reason:** Preserve one continuous character and avoid maintaining duplicate solo/group progression, while keeping solo play inexpensive and shared play consistent.
+- **Constraints:**
+  - Solo actions and nightly backups do not send routine progress writes to Supabase.
+  - The nightly backup is local-only, atomic, retains prior recovery points and is attempted on next launch if the browser missed its scheduled time. Background execution while closed is best-effort.
+  - Local backup snapshots do not protect against clearing browser/site data or losing the device; portable export/restore is not approved by this decision.
+  - Joining a group is blocked until the server validates and commits the local snapshot. Failed imports leave the player in solo mode with the local save intact.
+  - The server validates schema/ruleset versions, ownership, progression plausibility, item definitions, limits and duplication. Offline-generated history cannot be cryptographically proven; anti-cheat validation must account for that limitation.
+  - Group departure is not complete until the server confirms it and provides the final personal-character snapshot. Offline departure remains pending; do not resume solo writes from stale group data.
+  - Use idempotency keys, entity versions and transactional server updates for both transitions.
+  - The backup is scheduled relative to the 24-hour action-renewal boundary; this decision does not settle fixed-reset versus rolling-renewal timing.
