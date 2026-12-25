@@ -105,3 +105,16 @@
 4. Επιβεβαίωση πραγματικής συμπεριφοράς σε backend.
 5. Καταγραφή γνωστών περιορισμών.
 6. Commit με σαφές μήνυμα και ενημέρωση roadmap.
+
+
+## Offline-first foundation (before the first playable release)
+- [ ] Select browser framework and verify desktop/mobile Service Worker support.
+- [ ] Define versioned local read models and IndexedDB schema.
+- [ ] Define Service Worker cache versioning and update/eviction strategy.
+- [ ] Define authenticated command outbox, idempotency and retry behavior.
+- [ ] Define server acknowledgements, entity versions and conflict UX.
+- [ ] Implement server-authoritative combat command and compact battle report.
+- [ ] Test offline startup, queued commands, reconnect, lost responses and account switching.
+- [ ] Run ten-player concurrent attack and synchronization measurements.
+
+**Exit criteria:** local app-shell and read-model behavior is verified on desktop/mobile; queued commands survive restart; server results cannot be duplicated; cross-device recovery works. This foundation is required before broad gameplay implementation.
