@@ -48,6 +48,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [credentialMode, setCredentialMode] = useState<"pin" | "password">("pin");
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
   const [authReady, setAuthReady] = useState(false);
@@ -304,11 +305,34 @@ export default function App() {
                 Ψευδώνυμο
                 <input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={32} required />
               </label>
+              <div className="auth-credential-mode" aria-label="Τρόπος πρόσβασης">
+                <button type="button" className={credentialMode === "pin" ? "selected" : ""} onClick={() => { setCredentialMode("pin"); setPassword(""); }}>
+                  PIN
+                </button>
+                <button type="button" className={credentialMode === "password" ? "selected" : ""} onClick={() => { setCredentialMode("password"); setPassword(""); }}>
+                  Κωδικός
+                </button>
+              </div>
               <label>
-                Κωδικός
-                <input type="password" autoComplete={authMode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} minLength={authMode === "register" ? 10 : 1} maxLength={128} required />
+                {credentialMode === "pin" ? "PIN (4–12 ψηφία)" : "Κωδικός (6–20 χαρακτήρες)"}
+                <input
+                  type={credentialMode === "pin" ? "text" : "password"}
+                  inputMode={credentialMode === "pin" ? "numeric" : "text"}
+                  pattern={credentialMode === "pin" ? "[0-9]{4,12}" : undefined}
+                  autoComplete={credentialMode === "pin" ? "one-time-code" : authMode === "register" ? "new-password" : "current-password"}
+                  value={password}
+                  onChange={(event) => setPassword(credentialMode === "pin" ? event.target.value.replace(/\\D/g, "").slice(0, 12) : event.target.value.slice(0, authMode === "register" ? 20 : 128))}
+                  minLength={credentialMode === "pin" ? 4 : 6}
+                  maxLength={credentialMode === "pin" ? 12 : authMode === "register" ? 20 : 128}
+                  required
+                />
+                <small>{credentialMode === "pin"
+                  ? "Χρησιμοποίησε μόνο αριθμούς. Επιτρέπονται 4 έως 12 ψηφία."
+                  : authMode === "register"
+                    ? "Επίλεξε κωδικό από 6 έως 20 χαρακτήρες."
+                    : "Για παλαιότερους λογαριασμούς επιτρέπονται και μεγαλύτεροι κωδικοί."}</small>
               </label>
-              <button className="gold-button" type="submit" disabled={authBusy || !username.trim() || !password}>
+              <button className="gold-button" type="submit" disabled={authBusy || !username.trim() || (credentialMode === "pin" ? !/^\\d{4,12}$/.test(password) : password.length < 6 || (authMode === "register" && password.length > 20))}>
                 {authBusy ? "Παρακαλώ περίμενε…" : authMode === "register" ? "Δημιουργία λογαριασμού" : "Σύνδεση"}
               </button>
             </form>
