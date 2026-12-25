@@ -1,0 +1,11 @@
+{
+  "name": "Time By Pass",
+  "short_name": "Time By Pass",
+  "description": "Πρωτότυπο High Fantasy RPG",
+  "lang": "el",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11130f",
+  "theme_color": "#11130f"
+}
