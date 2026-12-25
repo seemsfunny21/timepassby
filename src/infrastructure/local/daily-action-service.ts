@@ -9,7 +9,12 @@ import { localDb } from "./database";
 const ACTION_POOL_KEY = "daily-action-pool";
 
 export async function ensureDailyActionPool(now = new Date()): Promise<DailyActionPool> {
-  return localDb.transaction("rw", localDb.dailyActions, async () => {
+  return localDb.transaction("rw", localDb.dailyActions, localDb.metadata, async () => {
+    const mode = await localDb.metadata.get("gameplay-mode");
+    const transition = await localDb.metadata.get("group-transition-lock");
+    if (mode?.value === "group" || transition?.value) {
+      throw new Error("The local daily action pool is unavailable in group mode or during a transition.");
+    }
     const stored = await localDb.dailyActions.get(ACTION_POOL_KEY);
     const refreshed = refreshDailyActionPool(stored?.value, now);
     if (!stored || refreshed !== stored.value) {
@@ -20,7 +25,12 @@ export async function ensureDailyActionPool(now = new Date()): Promise<DailyActi
 }
 
 export async function spendActions(amount: number, now = new Date()): Promise<DailyActionPool> {
-  return localDb.transaction("rw", localDb.dailyActions, async () => {
+  return localDb.transaction("rw", localDb.dailyActions, localDb.metadata, async () => {
+    const mode = await localDb.metadata.get("gameplay-mode");
+    const transition = await localDb.metadata.get("group-transition-lock");
+    if (mode?.value === "group" || transition?.value) {
+      throw new Error("Solo actions cannot be spent in group mode or during a transition.");
+    }
     const stored = await localDb.dailyActions.get(ACTION_POOL_KEY);
     const current = refreshDailyActionPool(stored?.value, now);
     const next = spendDailyActions(current, amount, now);
