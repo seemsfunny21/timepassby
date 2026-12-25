@@ -1,5 +1,3 @@
-import type { WorldEnemy } from "./world-map";
-
 export interface DynamicPatrol {
   locationId: string;
   enemyId: string;
