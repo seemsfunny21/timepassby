@@ -11,6 +11,7 @@ import {
 } from "../application/world/solo-world-service";
 import { getWorldLocation, WORLD_ENEMIES, WORLD_LOCATIONS, type WorldLocation } from "../domain/world/world-map";
 import { isPatrolActive } from "../domain/world/dynamic-threats";
+import { getNextAthensMidnight } from "../domain/time/athens-clock";
 
 interface Props {
   profileId: string;
@@ -62,6 +63,28 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (mode !== "solo") return;
+    let timer: number | undefined;
+    let stopped = false;
+    const schedule = () => {
+      const now = new Date();
+      const next = getNextAthensMidnight(now);
+      timer = window.setTimeout(async () => {
+        try {
+          const refreshed = await getSoloWorldSnapshot(profileId, new Date());
+          if (!stopped) setSnapshot((current) => current ? { ...current, energy: refreshed.energy } : refreshed);
+        } catch {
+          // The next app resume or activity request refreshes the daily energy.
+        } finally {
+          if (!stopped) schedule();
+        }
+      }, Math.max(0, next.getTime() - now.getTime()));
+    };
+    schedule();
+    return () => { stopped = true; if (timer !== undefined) window.clearTimeout(timer); };
+  }, [profileId, mode]);
 
   useEffect(() => {
     const arrivesAt = snapshot?.world.travel?.arrivesAt;
