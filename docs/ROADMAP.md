@@ -115,7 +115,9 @@
 - [x] Define initial Dexie/IndexedDB schema for local character, events, backups, daily actions, group cache and outbox.
 - [x] Configure PWA Service Worker precache, app-shell navigation fallback and outdated-cache cleanup.
 - [ ] Define authenticated command outbox sender and server acknowledgement contract.
-- [x] Implement profile-scoped durable local command envelopes, idempotency-key retention, lease-based claiming, retry backoff and explicit rejection state (local queue only).
+- [x] Implement profile-scoped durable local command envelopes, idempotency-key retention, lease-based claiming, retry backoff and explicit rejection state.
+- [x] Implement transport-agnostic batched dispatcher with acknowledgement matching and apply-before-acknowledge semantics.
+- [ ] Connect an authenticated sender to the approved Supabase project and verify server-side idempotency/conflict handling.
 - [ ] Define server acknowledgements, entity versions and conflict UX.
 - [ ] Implement server-authoritative combat command and compact battle report.
 - [ ] Test offline startup, queued commands, reconnect and lost responses.
