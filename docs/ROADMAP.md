@@ -126,7 +126,19 @@
 - [x] Select Dexie/IndexedDB for local persistence.
 - [x] Approve local-only persistence for solo actions/progression.
 - [x] Approve Supabase synchronization for group/shared actions.
-- [ ] Decide solo-to-group progression/item transfer policy and anti-cheat validation.
+- [x] Decide one-character solo/group progression continuity and validated transition policy (D-008).
 - [ ] Define separate IndexedDB schemas/namespaces for solo-local and group-cached state.
 - [ ] Add network-spy tests proving solo actions make no Supabase requests.
 - [ ] Add server acknowledgement/idempotency tests for group actions.
+
+
+### D-008 implementation work (planned; not yet implemented)
+- [ ] Define Dexie stores for the single local character, ordered solo event history and rolling nightly backup snapshots.
+- [ ] Implement atomic nightly backup ahead of the action-renewal boundary and overdue-backup-on-launch behavior.
+- [ ] Define the versioned join/import command, validation rules, anti-cheat limits and idempotent transaction.
+- [ ] Block group activation until import acknowledgement; preserve the local save on failure.
+- [ ] Define the server-confirmed leave command and final personal-character snapshot handoff.
+- [ ] Block solo mutations until the leave snapshot is stored locally.
+- [ ] Test repeated join/leave requests, lost responses, stale entity versions and duplicate prevention.
+- [ ] Test missed nightly schedule, browser restart, storage quota failure and recovery from an earlier local snapshot.
+- [ ] Document that local backups cannot recover data after full browser/site-data or device loss.
