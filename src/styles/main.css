@@ -397,3 +397,7 @@ h1 { margin-bottom: 0; font-family: Georgia, serif; font-size: 23px; font-weight
   .location-title-row { align-items:flex-start; flex-direction:column; }
   .location-actions>* { width:100%; }
 }
+
+.has-patrol>span { border-color:#c66e57!important; color:#f0a184!important; box-shadow:0 0 0 4px rgba(198,110,87,.13),0 0 18px rgba(198,110,87,.28)!important; }
+.safe-tag { padding:5px 8px; border:1px solid rgba(120,166,112,.45); border-radius:99px; color:#a9d49a; font-size:9px; }
+.safe-note { margin:10px 0 0!important; padding:10px 12px; border-left:2px solid #82a96f; background:rgba(120,166,112,.08); color:#b8d5a9!important; font-size:11px; }
