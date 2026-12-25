@@ -71,7 +71,9 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
       void completeSoloTravel(profileId).then((next) => {
         if (active) {
           accept(next);
-          setMessage("Έφτασες στον προορισμό σου. Η νέα τοποθεσία προστέθηκε στις ανακαλύψεις σου.");
+          setMessage(next.world.battle
+            ? "ΕΝΕΔΡΑ! Μια εχθρική περίπολος σε περίμενε στη διαδρομή. Η μάχη ξεκίνησε."
+            : "Έφτασες στον προορισμό σου. Η νέα τοποθεσία προστέθηκε στις ανακαλύψεις σου.");
         }
       }).catch((error: unknown) => {
         if (active) setMessage(error instanceof Error ? error.message : "Δεν ολοκληρώθηκε το ταξίδι.");
@@ -182,6 +184,9 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
         <div className="location-detail">
           <div className="location-title-row"><div><p className="eyebrow">{selected.region} · {selected.kind === "lair" ? "ΦΩΛΙΑ ΕΧΘΡΩΝ" : "ΤΟΠΟΘΕΣΙΑ"}</p><h4>{selected.name}</h4></div>{selectedEncounterId && <span className="danger-tag">{patrol?.locationId === selected.id ? "Κινούμενη περιπολία" : "Εχθρική παρουσία"}</span>}{selectedLairState === "sealed" && <span className="safe-tag">Σφραγισμένη φωλιά</span>}</div>
           <p>{selected.description}</p>
+          {selected.ambushChance !== undefined && selected.ambushChance > 0 && selected.id !== current?.id && (
+            <p className="ambush-warning">Κίνδυνος ενέδρας στη διαδρομή: {Math.round(selected.ambushChance * 100)}%. Η μετακίνηση παραμένει δωρεάν, αλλά μπορεί να ξεκινήσει απρόσμενη μάχη.</p>
+          )}
           {battle && enemy ? (
             <div className="battle-card">
               <div className="battle-title"><div><span>ΕΝΕΡΓΗ ΜΑΧΗ</span><strong>{enemy.name}</strong></div><span className="enemy-level">ΕΧΘΡΟΣ</span></div>
