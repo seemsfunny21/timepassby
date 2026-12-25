@@ -6,13 +6,15 @@ This implementation establishes the browser-side storage boundary:
 - Dexie/IndexedDB for local character saves, solo event history, daily actions and rolling backups.
 - 24 daily actions reset at 00:00 in Europe/Athens.
 - One local backup snapshot at 23:50 Athens time, with catch-up on next launch if the previous day's backup was missed.
+- Each backup includes the character save, ordered solo event history and the daily action pool as it existed for that backup day.
+- A missed previous-night backup is created before the next-day action pool is refreshed, preserving the previous day's stored action count.
 - Seven recent recovery points are retained.
 - Backup writes and restores run in IndexedDB transactions.
 - The PWA precaches the built application shell and versioned static assets.
 
 ## Important limits
 
-The checksum is an accidental-corruption check only; it is not cryptographic proof of player actions. Browser storage can be cleared or lost with the device. A backup cannot recover from total device/site-data loss.
+The checksum is an accidental-corruption check only; it is not cryptographic proof of player actions. The backup is local-only and is not a cloud backup. Browser storage can be cleared or lost with the device. A backup cannot recover from total device/site-data loss.
 
 ## Group transition boundary
 
