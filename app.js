@@ -115,6 +115,21 @@ function showBattleResult() {
   document.getElementById("finish-battle").addEventListener("click", closeCard);
 }
 function showProfile() {
+  openCard(`
+    <div class="eyebrow">ΠΡΟΦΙΛ ΠΑΙΚΤΗ</div>
+    <h2 class="card-title" id="modal-title">Το προφίλ σου</h2>
+    <div class="profile-art" aria-hidden="true">⚔</div>
+    <div class="info-grid">
+      <div class="info-tile"><span>Επίπεδο</span><strong>1</strong></div>
+      <div class="info-tile"><span>Φυλή</span><strong>Δεν έχει επιλεγεί</strong></div>
+      <div class="info-tile"><span>Κλάση</span><strong>Δεν έχει επιλεγεί</strong></div>
+      <div class="info-tile"><span>Κατάσταση</span><strong>Νέος ήρωας</strong></div>
+    </div>
+    <div class="card-section"><p>Η δημιουργία χαρακτήρα, τα στατιστικά και η αποθήκευση προόδου θα προστεθούν σε επόμενο στάδιο.</p></div>
+    <div class="card-actions"><button class="action-button secondary" id="close-profile" type="button">Κλείσιμο</button></div>`);
+  document.getElementById("close-profile").addEventListener("click", closeCard);
+}
+function showRaces() {
   const raceCards = Object.values(races).map(race => `
     <article class="race-card">
       <img class="race-avatar" src="${race.avatar}" alt="Πορτρέτο φυλής ${race.name}">
@@ -125,14 +140,33 @@ function showProfile() {
       </div>
     </article>`).join("");
   openCard(`
-    <div class="eyebrow">ΠΡΟΦΙΛ ΗΡΩΑ</div>
-    <h2 class="card-title" id="modal-title">Οι φυλές του κόσμου</h2>
+    <div class="eyebrow">ΟΙ ΛΑΟΙ ΤΟΥ ΚΟΣΜΟΥ</div>
+    <h2 class="card-title" id="modal-title">Οι τέσσερις φυλές</h2>
     <p class="card-subtitle">Κάθε φυλή έχει υποχρεωτική βασική κλάση.</p>
     <div class="race-grid">${raceCards}</div>
-    <div class="card-section"><h3>Κανόνας επιλογής</h3><p>Νάνοι — Πολεμιστές · Ξωτικά — Τοξότες · Άνθρωποι — Μάγοι · Ορκ — Βάρβαροι. Οι κλάσεις είναι δεσμευμένες στη φυλή και δεν επιλέγονται ανεξάρτητα.</p></div>
-    <div class="card-section"><p>Αυτή είναι η πρώτη οπτική παρουσίαση των φυλών. Η πραγματική δημιουργία χαρακτήρα, η επιλογή φυλής και η αποθήκευση προόδου δεν έχουν υλοποιηθεί ακόμη.</p></div>
-    <div class="card-actions"><button class="action-button secondary" id="close-profile" type="button">Κλείσιμο</button></div>`);
-  document.getElementById("close-profile").addEventListener("click", closeCard);
+    <div class="card-section"><p>Νάνοι — Πολεμιστές · Ξωτικά — Τοξότες · Άνθρωποι — Μάγοι · Ορκ — Βάρβαροι.</p></div>
+    <div class="card-actions"><button class="action-button secondary" id="close-races" type="button">Κλείσιμο</button></div>`);
+  document.getElementById("close-races").addEventListener("click", closeCard);
+}
+function showTeam() {
+  openCard(`
+    <div class="eyebrow">ΣΥΝΕΡΓΑΣΙΑ</div>
+    <h2 class="card-title" id="modal-title">Ομάδα</h2>
+    <div class="result-status">Η λειτουργία ομάδας σχεδιάζεται</div>
+    <div class="card-section"><h3>Τι θα περιλαμβάνει</h3><p>Μέλη ομάδας, προσκλήσεις, κοινές αποστολές, ομαδική εξερεύνηση και μάχες εναντίον ισχυρών αρχηγών.</p></div>
+    <div class="card-section"><p>Δεν υπάρχει ακόμη ενεργό σύστημα ομάδων ή σύνδεση πολλών παικτών.</p></div>
+    <div class="card-actions"><button class="action-button secondary" id="close-team" type="button">Κλείσιμο</button></div>`);
+  document.getElementById("close-team").addEventListener("click", closeCard);
+}
+function showEvents() {
+  openCard(`
+    <div class="eyebrow">ΗΜΕΡΟΛΟΓΙΟ ΚΟΣΜΟΥ</div>
+    <h2 class="card-title" id="modal-title">Μελλοντικά γεγονότα</h2>
+    <div class="result-status">Δεν έχουν προγραμματιστεί γεγονότα</div>
+    <div class="card-section"><h3>Μελλοντικές δυνατότητες</h3><p>Παγκόσμια γεγονότα, εποχικές εκδηλώσεις, εισβολές εχθρών, διαγωνισμοί φυλών και κοινές αποστολές.</p></div>
+    <div class="card-section"><p>Η λειτουργία είναι προς το παρόν ενημερωτική. Δεν υπάρχουν ακόμη ενεργά συμβάντα ή ημερολόγιο.</p></div>
+    <div class="card-actions"><button class="action-button secondary" id="close-events" type="button">Κλείσιμο</button></div>`);
+  document.getElementById("close-events").addEventListener("click", closeCard);
 }
 
 document.querySelectorAll(".map-point").forEach(point => {
@@ -147,6 +181,9 @@ document.querySelectorAll(".map-point").forEach(point => {
   });
 });
 document.getElementById("open-profile").addEventListener("click", showProfile);
+document.getElementById("open-team").addEventListener("click", showTeam);
+document.getElementById("open-races").addEventListener("click", showRaces);
+document.getElementById("open-events").addEventListener("click", showEvents);
 window.addEventListener("resize", () => { if (currentLocation) travelTo(currentLocation); });
 document.getElementById("close-modal").addEventListener("click", closeCard);
 backdrop.addEventListener("click", event => { if (event.target === backdrop) closeCard(); });
