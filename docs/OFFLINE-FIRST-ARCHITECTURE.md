@@ -141,3 +141,41 @@ Measure actual command counts, report sizes, database reads/writes, function inv
 ## 11. Implementation boundary
 
 This document approves the architecture and acceptance criteria only. It does not mean a Service Worker, IndexedDB layer, sync engine, database schema or combat endpoint has already been implemented. Framework selection, browser support matrix, data schemas and Supabase command contracts must be settled before implementation.
+
+
+## 12. Solo mode versus group mode
+
+Time By Pass has two persistence modes. The client must know which mode an action belongs to before choosing its persistence path.
+
+### Solo mode — device-local
+
+- Solo-only actions, solo encounters, personal exploration that has no shared-world effect, and solo progression are stored in IndexedDB.
+- Solo-only actions do not call Supabase merely to save each action or refresh a personal solo state.
+- The client may use local deterministic game rules for solo play, but local results are explicitly classified as device-local and are not authoritative shared-world results.
+- Static rules/content are loaded from the versioned application bundle/cache.
+- The player must be warned that clearing browser storage, losing the device or using another device can lose solo-only progress unless an explicit export/backup mechanism is later designed.
+- Solo mode must not silently write a copy of every local event to Supabase; doing so would defeat the agreed separation.
+
+### Group mode — server-synchronized
+
+- Actions that affect a team, another player, shared enemy/Boss HP, shared discoveries, common facilities, guilds, marketplace, shared economy or persistent shared world state must be sent to Supabase.
+- The server validates and commits these actions. Group results and battle reports are cached in IndexedDB after acknowledgement.
+- Team invitations, acceptance, membership, leadership and shared rewards are always server-side.
+- A player may continue reading the latest cached group data offline, but new group actions remain pending until the server can accept them.
+
+### Mode boundary
+
+Solo and group data must be explicitly classified and stored separately in local schemas/namespaces. A solo action must never accidentally trigger a network write. A group action must never be treated as final using only a local write.
+
+**Unresolved before implementation:** the project must decide whether solo-earned character progression/items can be imported into group mode. If import is allowed, define a server validation and anti-cheat policy; never trust an arbitrary client-submitted solo balance, level, item or reward. If import is not allowed, solo and group progression must remain separate character/progression tracks. Do not implement this transition until the rule is approved.
+
+## 13. Revised acceptance tests for solo/group separation
+
+1. A solo action creates/updates only IndexedDB records and causes no Supabase request.
+2. Restarting the browser preserves solo progress on that device.
+3. Group actions are sent to the server and only become confirmed after acknowledgement.
+4. Offline group actions remain pending and cannot grant authoritative rewards locally.
+5. A solo action cannot mutate group inventory, shared currency, team state or shared world state.
+6. Group state received from the server is cached locally without becoming client-authoritative.
+7. Switching accounts or clearing site data follows the documented local-data retention warning.
+8. No solo-to-group import path exists until its validation/transfer policy is approved.
