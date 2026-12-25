@@ -79,7 +79,7 @@ Synchronize in batches where safe. Do not send a request for every UI interactio
 
 ### Current implementation status
 
-The client now has a profile-scoped Dexie command envelope with schema version, expected entity versions, idempotency key, durable pre-send persistence, bounded batch claiming, expiring leases, bounded exponential retry with jitter, explicit rejection retention and cancellation only before first submission. This is only the local queue lifecycle. An authenticated sender, server acknowledgement protocol, authoritative command handlers and conflict-resolution UX are still required before any queued action can be treated as accepted.
+The client now has a profile-scoped Dexie command envelope with schema version, expected entity versions, idempotency key, durable pre-send persistence, bounded batch claiming, expiring leases, bounded exponential retry with jitter, explicit rejection retention and cancellation only before first submission. The client dispatcher now batches claimed commands through a transport interface, requires one acknowledgement per idempotency key, applies accepted responses before removing commands, retains definitive rejections and retries transport/response/application failures with the same key. The transport is still an interface only: an authenticated sender, server acknowledgement protocol, authoritative command handlers and conflict-resolution UX are still required before any queued action can be treated as accepted.
 
 ## 6. Combat and battle reports
 
