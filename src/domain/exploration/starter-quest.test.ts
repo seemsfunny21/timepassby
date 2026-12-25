@@ -24,7 +24,11 @@ describe("starter quest progress", () => {
     });
   });
 
-  it("completes only after the common map gate is unlocked", () => {
+  it("does not complete when the gate flag is set but landmarks are missing", () => {
+    expect(getStarterQuestProgress({ movesCompleted: 24, commonMapUnlocked: true }).completed).toBe(false);
+  });
+
+  it("completes only after the common map gate and all landmarks are unlocked", () => {
     const progress = getStarterQuestProgress({
       movesCompleted: 24,
       discoveredLocationIds: [
