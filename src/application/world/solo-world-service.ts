@@ -63,7 +63,7 @@ async function commitWorldMutation(input: {
   });
 }
 
-export async function startSoloTravel(profileId: string, destinationId: string, now = new Date()): Promise<SoloWorldSnapshot> {
+export async function startSoloTravel(profileId: string, destinationId: string, now = new Date(), random = Math.random): Promise<SoloWorldSnapshot> {
   const character = await currentCharacter(profileId);
   const world = readWorldState(character.payload.worldState);
   if (world.travel) throw new Error("Βρίσκεσαι ήδη σε ταξίδι.");
@@ -73,13 +73,18 @@ export async function startSoloTravel(profileId: string, destinationId: string, 
   const minutes = getTravelMinutes(world.currentLocationId, destinationId);
   if (minutes === null) throw new Error("Η τοποθεσία δεν συνδέεται με την τρέχουσα θέση σου.");
   const arrivesAt = new Date(now.getTime() + minutes * 60_000);
+  const availableEnergy = refreshActivityEnergy(readActivityEnergy(character.payload.activityEnergy), now);
+  const ambushEnemyId = destination.ambushChance && availableEnergy.remaining >= 2 && random() < destination.ambushChance
+    ? destination.ambushEnemyId ?? null
+    : null;
   const nextWorld: WorldState = {
     ...world,
     travel: {
       fromId: world.currentLocationId,
       toId: destinationId,
       startedAt: now.toISOString(),
-      arrivesAt: arrivesAt.toISOString()
+      arrivesAt: arrivesAt.toISOString(),
+      ambushEnemyId
     }
   };
   const saved = await commitWorldMutation({
@@ -99,15 +104,26 @@ export async function completeSoloTravel(profileId: string, now = new Date()): P
   }
   const destination = getWorldLocation(world.travel.toId);
   if (!destination) throw new Error("Ο προορισμός του ταξιδιού δεν είναι πλέον διαθέσιμος.");
+  const ambushEnemy = world.travel.ambushEnemyId ? WORLD_ENEMIES[world.travel.ambushEnemyId] : undefined;
+  const battle = ambushEnemy ? {
+    locationId: destination.id,
+    enemyId: ambushEnemy.id,
+    enemyHealth: ambushEnemy.maxHealth,
+    heroHealth: world.heroHealth,
+    startedAt: now.toISOString(),
+    source: "patrol" as const
+  } : null;
   const nextWorld: WorldState = {
     ...world,
     currentLocationId: destination.id,
     discoveredLocationIds: [...new Set([...world.discoveredLocationIds, destination.id])],
-    travel: null
+    travel: null,
+    battle
   };
   const saved = await commitWorldMutation({
-    character, world: nextWorld, type: "world.travel.arrived",
-    payload: { locationId: destination.id },
+    character, world: nextWorld, type: battle ? "world.travel.ambush" : "world.travel.arrived",
+    payload: { locationId: destination.id, ambush: Boolean(battle), enemyId: battle?.enemyId ?? null },
+    energyCost: battle ? 2 : undefined,
     now
   });
   return getSoloWorldSnapshotFromCharacter(saved, now);
