@@ -16,10 +16,18 @@ export interface GroupCacheRecord {
 
 export interface PendingCommandRecord {
   id: string;
+  profileId: string;
   type: string;
+  schemaVersion: number;
   payload: Record<string, unknown>;
+  expectedVersions: Record<string, number>;
   createdAt: string;
-  status: "pending" | "sent";
+  updatedAt: string;
+  attempts: number;
+  nextAttemptAt: string;
+  leaseExpiresAt: string | null;
+  status: "queued" | "sending" | "rejected";
+  lastError?: string;
 }
 
 class TimeByPassDatabase extends Dexie {
@@ -82,6 +90,35 @@ class TimeByPassDatabase extends Dexie {
           await dailyActions.put({ key: nextPoolKey, value: oldPool.value });
         }
         if (oldPool) await dailyActions.delete("daily-action-pool");
+      }
+    });
+    this.version(3).stores({
+      characters: "id, profileId, mode, updatedAt, [profileId+updatedAt]",
+      soloEvents: "id, characterId, sequence, createdAt, dayKey",
+      backups: "id, profileId, scheduledDayKey, createdAt, [profileId+createdAt]",
+      metadata: "key",
+      dailyActions: "key",
+      groupCache: "id, version, updatedAt",
+      outbox: "id, profileId, type, status, nextAttemptAt, [profileId+status+nextAttemptAt]"
+    }).upgrade(async (transaction) => {
+      const legacy = await transaction.table("outbox").toArray() as Array<Record<string, unknown>>;
+      for (const command of legacy) {
+        const createdAt = typeof command.createdAt === "string" ? command.createdAt : new Date(0).toISOString();
+        await transaction.table("outbox").put({
+          id: String(command.id ?? "legacy:" + createdAt),
+          profileId: "legacy-unscoped",
+          type: String(command.type ?? "unknown"),
+          schemaVersion: 0,
+          payload: command.payload && typeof command.payload === "object" ? command.payload : {},
+          expectedVersions: {},
+          createdAt,
+          updatedAt: createdAt,
+          attempts: 1,
+          nextAttemptAt: createdAt,
+          leaseExpiresAt: null,
+          status: "rejected",
+          lastError: "Η παλιά ενέργεια δεν είχε ασφαλή σύνδεση με λογαριασμό και χρειάζεται νέα υποβολή."
+        });
       }
     });
   }
