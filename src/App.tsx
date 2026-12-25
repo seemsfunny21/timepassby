@@ -163,9 +163,9 @@ export default function App() {
             <p className="eyebrow">ΚΟΙΝΗ ΤΑΥΤΟΤΗΤΑ</p>
             <h2>Λογαριασμός</h2>
           </div>
-          {#if account?.membership?.status === "active"}
+          {account?.membership?.status === "active" && (
             <span className="account-status">Time By Pass ενεργό</span>
-          {/if}
+          )}
         </div>
         {!sharedAccountService ? (
           <p className="muted-note">Η υπηρεσία λογαριασμού δεν έχει ρυθμιστεί ακόμη. Η solo τοπική λειτουργία παραμένει διαθέσιμη.</p>
