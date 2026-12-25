@@ -92,3 +92,12 @@ it performs this explicit validation. Never expose the service-role key.
 Existing Zelda player tokens are a separate credential and must be linked
 through a verified one-time pairing flow, not by collecting or storing the
 player's Zelda PIN/password in Time By Pass.
+
+
+## Current approved gameplay direction — D-011
+- Read `docs/features/WORLD-MAP-AND-ACTION-ECONOMY.md` before any map, movement, activity-energy, encounter, lair or combat-cost work.
+- D-011 supersedes D-009's 24-movement-action gameplay loop and the 24-move common-map gate. Do not extend the old movement pool as the new energy economy.
+- The approved map is hybrid: free map inspection, explicit interaction points, route/terrain-aware travel with time cost; travel does not spend activity energy.
+- Group activities use a shared, server-authoritative energy reserve. Solo and shared energy/state must remain separated under D-006/D-008.
+- The old 24-move starter journey is legacy prototype only. Preserve existing saves; any migration must be versioned and non-destructive.
+- Exact energy capacities/costs, travel formula, ambush rates and lair cooldowns remain open; do not invent numeric rules.
