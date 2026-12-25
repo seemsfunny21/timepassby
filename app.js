@@ -84,7 +84,7 @@ function updateHud(){
   const h=hero(),r=currentRace();
   document.getElementById("rail-name").textContent=h?h.name:"Νέος ταξιδιώτης";
   document.getElementById("rail-class").textContent=h?(r.name+" · "+r.className):"Δημιούργησε ήρωα";
-  document.getElementById("rail-avatar").src=r?r.avatar:"assets/races/human-mage.svg";
+  const railAvatar=document.getElementById("rail-avatar");railAvatar.className="portrait-art portrait-"+(h?h.race:"human");railAvatar.setAttribute("aria-label","Πορτρέτο "+(r?r.name:"ήρωα"));
   document.getElementById("rail-hp").textContent=h?(h.hp+" / "+h.maxHp):"—";
   document.getElementById("rail-energy").textContent=h?(state.energy+" / "+PROTOTYPE_RULES.maxEnergy):"—";
   document.getElementById("rail-gold").textContent=h?(state.gold+" χρυσ."):"—";
@@ -109,25 +109,25 @@ function createHero(raceId){
   travelTo(r.home);save();showProfile();
 }
 function showCreate(){
-  const cards=Object.keys(RACES).map(id=>{const r=RACES[id];return '<button class="race-choice" type="button" data-race="'+id+'"><img src="'+r.avatar+'" alt=""><span><b>'+r.name+'</b><small>'+r.className+'</small><em>'+r.role+'</em></span></button>';}).join("");
+  const cards=Object.keys(RACES).map(id=>{const r=RACES[id];return '<button class="race-choice" type="button" data-race="'+id+'"><span class="race-choice-portrait portrait-art portrait-'+id+'" aria-hidden="true"></span><span><b>'+r.name+'</b><small>'+r.className+'</small><em>'+r.role+'</em></span></button>';}).join("");
   openCard(title("ΔΗΜΙΟΥΡΓΙΑ ΧΑΡΑΚΤΗΡΑ","Ξεκίνα το ταξίδι σου","Η φυλή καθορίζει υποχρεωτικά τη βασική σου κλάση.")+'<label class="field-label" for="hero-name-input">Όνομα ήρωα</label><input id="hero-name-input" class="game-input" maxlength="20" placeholder="Δώσε όνομα στον ήρωά σου"><div class="race-choice-grid">'+cards+'</div><p class="small-note">Η πρόοδος αποθηκεύεται σε αυτή τη συσκευή. Μπορείς να αλλάξεις φυλή μόνο ξεκινώντας νέο παιχνίδι.</p>');
 }
 function showProfile(){
   if(!hero())return showCreate();const h=hero(),r=currentRace(),next=PROTOTYPE_RULES.xpPerLevel*h.level;
-  openCard(title("ΠΡΟΦΙΛ ΗΡΩΑ",escapeHtml(h.name),r.name+" · "+r.className)+'<div class="profile-heading"><img src="'+r.avatar+'" alt=""><div><strong>Επίπεδο '+h.level+'</strong><small>'+h.xp+' / '+next+' XP</small><div class="meter"><i style="width:'+Math.min(100,h.xp/next*100)+'%"></i></div></div></div><div class="info-grid">'+tile("Ζωή",h.hp+" / "+h.maxHp)+tile("Ενέργεια",state.energy+" / "+PROTOTYPE_RULES.maxEnergy)+tile("Επίθεση",h.attack+(state.equipment.weapon? " + όπλο":""))+tile("Άμυνα",h.defense+(state.equipment.armor? " + πανοπλία":""))+tile("Χρυσός",state.gold)+tile("Τίτλοι",h.titles.length)+'</div><section class="card-section"><h3>Χαρακτηριστικά φυλής</h3><p>'+r.role+'</p></section><section class="card-section"><h3>Ενεργά Skills</h3><p>'+state.activeSkills.map(escapeHtml).join(" · ")+'</p></section><div class="card-actions">'+button("Skills","skills",true)+button("Αντικείμενα","inventory",true)+button("Αποθήκευση","save",true)+button("Νέο παιχνίδι","reset",true)+'</div>');
+  openCard(title("ΠΡΟΦΙΛ ΗΡΩΑ",escapeHtml(h.name),r.name+" · "+r.className)+'<div class="profile-heading"><div class="profile-portrait portrait-art portrait-'+h.race+'" role="img" aria-label="Πορτρέτο '+r.name+'"></div><div><strong>Επίπεδο '+h.level+'</strong><small>'+h.xp+' / '+next+' XP</small><div class="meter"><i style="width:'+Math.min(100,h.xp/next*100)+'%"></i></div></div></div><div class="info-grid">'+tile("Ζωή",h.hp+" / "+h.maxHp)+tile("Ενέργεια",state.energy+" / "+PROTOTYPE_RULES.maxEnergy)+tile("Επίθεση",h.attack+(state.equipment.weapon? " + όπλο":""))+tile("Άμυνα",h.defense+(state.equipment.armor? " + πανοπλία":""))+tile("Χρυσός",state.gold)+tile("Τίτλοι",h.titles.length)+'</div><section class="card-section"><h3>Χαρακτηριστικά φυλής</h3><p>'+r.role+'</p></section><section class="card-section"><h3>Ενεργά Skills</h3><p>'+state.activeSkills.map(escapeHtml).join(" · ")+'</p></section><div class="card-actions">'+button("Skills","skills",true)+button("Αντικείμενα","inventory",true)+button("Αποθήκευση","save",true)+button("Νέο παιχνίδι","reset",true)+'</div>');
 }
 function showRaces(){
-  const cards=Object.keys(RACES).map(id=>{const r=RACES[id];return '<article class="race-card"><img class="race-avatar" src="'+r.avatar+'" alt="Πορτρέτο '+r.name+'"><div class="race-copy"><strong>'+r.name+'</strong><span>Βασική κλάση: '+r.className+'</span><small>'+r.role+'</small></div></article>';}).join("");
+  const cards=Object.keys(RACES).map(id=>{const r=RACES[id];return '<article class="race-card"><div class="race-avatar portrait-art portrait-'+id+'" role="img" aria-label="Πορτρέτο '+r.name+'"></div><div class="race-copy"><strong>'+r.name+'</strong><span>Βασική κλάση: '+r.className+'</span><small>'+r.role+'</small></div></article>';}).join("");
   openCard(title("ΟΙ ΛΑΟΙ ΤΟΥ ΚΟΣΜΟΥ","Οι τέσσερις φυλές","Κάθε φυλή έχει υποχρεωτική βασική κλάση.")+'<div class="race-grid">'+cards+'</div>');
 }
 function showSkills(){
   if(!hero())return showCreate();const r=currentRace(),all=r.skills;
-  const list=all.map(n=>{const s=SKILLS[n],on=state.activeSkills.includes(n);return '<label class="skill-row"><input type="checkbox" data-skill="'+escapeHtml(n)+'" '+(on?'checked':'')+'><span><b>'+n+'</b><small>'+s.desc+'</small></span><strong>Ισχύς '+s.power+'</strong></label>';}).join("");
+  const list=all.map((n,index)=>{const s=SKILLS[n],on=state.activeSkills.includes(n);return '<label class="skill-row"><i class="skill-art skill-art-'+(index%6)+'" aria-hidden="true"></i><input type="checkbox" data-skill="'+escapeHtml(n)+'" '+(on?'checked':'')+'><span><b>'+n+'</b><small>'+s.desc+'</small></span><strong>Ισχύς '+s.power+'</strong></label>';}).join("");
   openCard(title("ΙΚΑΝΟΤΗΤΕΣ","Skills","Επίλεξε έως 5 ενεργά Skills. Η ισχυρότερη διαθέσιμη επίθεση χρησιμοποιείται αυτόματα.")+'<p class="small-note">Ενεργά: '+state.activeSkills.length+' / 5</p><div class="skill-list">'+list+'</div><div class="card-actions">'+button("Κλείσιμο","close",true)+'</div>');
 }
 function showInventory(){
   if(!hero())return showCreate();
-  const items=state.inventory.length?state.inventory.map((it,i)=>'<div class="inventory-row"><span class="item-icon">'+(it.type==="consumable"?"⚗":"⚔")+'</span><span><b>'+escapeHtml(it.name)+'</b><small>'+escapeHtml(it.desc||"")+'</small></span><strong>×'+it.qty+'</strong>'+(it.type==="consumable"?'<button data-use-item="'+i+'" class="mini-button">Χρήση</button>':'')+'</div>').join(""):'<p class="empty-state">Το σακίδιό σου είναι άδειο.</p>';
+  const items=state.inventory.length?state.inventory.map((it,i)=>'<div class="inventory-row"><span class="item-icon item-art '+(it.type==="consumable"?"item-art-potion":"item-art-sword")+'" aria-hidden="true"></span><span><b>'+escapeHtml(it.name)+'</b><small>'+escapeHtml(it.desc||"")+'</small></span><strong>×'+it.qty+'</strong>'+(it.type==="consumable"?'<button data-use-item="'+i+'" class="mini-button">Χρήση</button>':'')+'</div>').join(""):'<p class="empty-state">Το σακίδιό σου είναι άδειο.</p>';
   openCard(title("ΕΞΟΠΛΙΣΜΟΣ","Αντικείμενα","Τα αντικείμενα και τα λάφυρα που έχεις συλλέξει.")+'<div class="info-grid">'+tile("Όπλο",state.equipment.weapon||"Βασικό")+tile("Πανοπλία",state.equipment.armor||"Βασική")+'</div><div class="inventory-list">'+items+'</div><div class="card-actions">'+button("Κατάστημα","shop",true)+button("Κλείσιμο","close",true)+'</div>');
 }
 function showShop(){
@@ -152,7 +152,7 @@ function showEnemy(id){
   const e=ENEMIES[id];if(!e)return;selectedEnemyId=id;
   if(state.kills.includes(id)&&id!=="chieftain"){openCard(title(e.kind.toUpperCase(),e.name,"Η απειλή έχει ήδη αντιμετωπιστεί.")+'<div class="result-status">Νικημένος αντίπαλος</div>'+button("Κλείσιμο","close",true));return;}
   const difficulty=e.level<=3?"Εύκολη":e.level<=6?"Μέτρια":e.level<=10?"Δύσκολη":"Εξαιρετικά δύσκολη";
-  openCard(title(e.kind.toUpperCase(),e.name,"Εντοπίστηκε στην περιοχή: "+LOCATIONS[state.location]?.name)+'<div class="enemy-art">'+e.icon+'</div><div class="info-grid">'+tile("Επίπεδο",e.level)+tile("Δυσκολία",difficulty)+tile("Ζωή",e.hp)+tile("Επίθεση",e.attack)+tile("Άμυνα",e.defense)+tile("Τύπος",e.kind)+'</div><section class="card-section"><h3>Πιθανές ανταμοιβές</h3><p>'+e.xp+' XP · '+e.gold+' χρυσός</p></section><section class="card-section"><h3>Πιθανά λάφυρα</h3><p>'+e.loot+'</p></section><p class="small-note">Η μάχη καταναλώνει '+PROTOTYPE_RULES.battleCost+' ενέργεια. Οι αριθμοί αποτελούν προσωρινή ισορροπία πρωτοτύπου.</p><div class="card-actions">'+button("Έναρξη μάχης","battle",false)+button("Κλείσιμο","close",true)+'</div>');
+  openCard(title(e.kind.toUpperCase(),e.name,"Εντοπίστηκε στην περιοχή: "+LOCATIONS[state.location]?.name)+'<div class="enemy-art enemy-art-'+id+'"><span class="enemy-portrait enemy-portrait-'+id+'" role="img" aria-label="'+e.name+'"></span></div><div class="info-grid">'+tile("Επίπεδο",e.level)+tile("Δυσκολία",difficulty)+tile("Ζωή",e.hp)+tile("Επίθεση",e.attack)+tile("Άμυνα",e.defense)+tile("Τύπος",e.kind)+'</div><section class="card-section"><h3>Πιθανές ανταμοιβές</h3><p>'+e.xp+' XP · '+e.gold+' χρυσός</p></section><section class="card-section"><h3>Πιθανά λάφυρα</h3><p>'+e.loot+'</p></section><p class="small-note">Η μάχη καταναλώνει '+PROTOTYPE_RULES.battleCost+' ενέργεια. Οι αριθμοί αποτελούν προσωρινή ισορροπία πρωτοτύπου.</p><div class="card-actions">'+button("Έναρξη μάχης","battle",false)+button("Κλείσιμο","close",true)+'</div>');
 }
 function battle(){
   if(!hero())return showCreate();const e=ENEMIES[selectedEnemyId];if(!e)return;
@@ -194,7 +194,7 @@ function explore(){
   if(!state.explored.includes(place)){state.explored.push(place);state.questProgress.explore++;}
   state.log.push("Εξερεύνηση: "+ev.name+" — "+LOCATIONS[place].name+".");
   if(ev.type==="puzzle"){save();openCard(title("ΓΡΙΦΟΣ",ev.name,LOCATIONS[place].name)+'<div class="location-art">⌖</div><section class="card-section"><p>«Τι μεγαλώνει όσο περισσότερο αφαιρείς από αυτό;»</p></section><div class="card-actions"><button class="action-button secondary" data-answer="flame">Η φωτιά</button><button class="action-button" data-answer="hole">Η τρύπα</button><button class="action-button secondary" data-answer="shadow">Η σκιά</button></div>');return;}
-  if(ev.type==="monster"){save();openCard(title("ΕΝΕΔΡΑ",ev.name,LOCATIONS[place].name)+'<div class="enemy-art">🐺</div><section class="card-section"><p>'+ev.desc+'</p></section><div class="card-actions"><button class="action-button" data-action="encounter-wolf">Αντιμετώπισε το τέρας</button><button class="action-button secondary" data-action="close">Υποχώρηση</button></div>');return;}
+  if(ev.type==="monster"){save();openCard(title("ΕΝΕΔΡΑ",ev.name,LOCATIONS[place].name)+'<div class="enemy-art enemy-art-wolf"><span class="enemy-portrait enemy-portrait-wolf" role="img" aria-label="Λύκος των Σκιών"></span></div><section class="card-section"><p>'+ev.desc+'</p></section><div class="card-actions"><button class="action-button" data-action="encounter-wolf">Αντιμετώπισε το τέρας</button><button class="action-button secondary" data-action="close">Υποχώρηση</button></div>');return;}
   const out=ev.run();save();
   openCard(title("ΕΞΕΡΕΥΝΗΣΗ",ev.name,LOCATIONS[place].name)+'<div class="location-art">'+(ev.name==="Ενέδρα"?"⚔":"✧")+'</div><section class="card-section"><p>'+ev.desc+'</p></section><div class="result-status">'+out+'</div><div class="card-actions">'+button("Συνέχεια","close",true)+button("Νέα εξερεύνηση","explore",false)+'</div>');
 }
