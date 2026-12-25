@@ -1,6 +1,17 @@
 # Time By Pass — Τεχνική Αρχιτεκτονική
 
-> Έκδοση 0.1 · Προτεινόμενη αρχιτεκτονική βάσει του εγκεκριμένου Master Design. Δεν έχουν συνδεθεί ακόμη production υπηρεσίες ή Supabase project.
+> Έκδοση 0.2 · Κοινό Supabase project με το Zelda, κοινή ταυτότητα και απομόνωση δεδομένων ανά εφαρμογή.
+
+## 0. Κοινή υποδομή Zelda / Time By Pass
+
+Έχει επιλεγεί ένα κοινό Supabase project για τις δύο εφαρμογές. Η κοινή υποδομή αφορά την ταυτότητα και την αυθεντικοποίηση· δεν σημαίνει κοινά game data.
+
+- Ένα identity μπορεί να έχει ξεχωριστό membership στο Zelda, στο Time By Pass ή και στα δύο.
+- Τα game profiles, οι χαρακτήρες, τα saves, τα inventories, οι οικονομίες, τα world states και τα logs παραμένουν διαχωρισμένα ανά εφαρμογή.
+- Κάθε domain table θα φέρει σαφή application ownership ή θα βρίσκεται σε διακριτό schema/domain με αντίστοιχα RLS policies.
+- Οι server-side ενέργειες ελέγχουν τόσο το identity όσο και το ενεργό membership της σωστής εφαρμογής.
+- Δεν αλλάζει η υπάρχουσα Zelda authentication ροή μέχρι να σχεδιαστεί, δοκιμαστεί και επιβεβαιωθεί ασφαλής μετάβαση.
+- Δεν επιτρέπεται η πρόσβαση Time By Pass σε Zelda δεδομένα ή το αντίστροφο, ακόμη κι αν ο χρήστης έχει membership και στα δύο.
 
 ## 1. Αρχιτεκτονικές αρχές
 
@@ -14,15 +25,15 @@
 ## 2. Λογικά επίπεδα
 
 ### Client
-- Mobile-first web application / PWA ως αρχική υποψήφια μορφή.
+- Responsive web application, με προτεραιότητα στη σχεδίαση υπολογιστή και πλήρη λειτουργικότητα σε κινητό browser.
 - Card-based UI, προφίλ, χάρτης, αποστολές, μάχες, inventory, ομάδες και ειδοποιήσεις.
 - Στέλνει commands και εμφανίζει authoritative αποτελέσματα.
 - Δεν περιλαμβάνει service-role secrets ή AI provider secrets.
 
 ### Supabase
 - **Postgres:** canonical state, σχέσεις, συναλλαγές, ιστορικό, event records.
-- **Auth:** ταυτότητα και sessions παικτών.
-- **RLS:** row-level access policies για κάθε exposed table.
+- **Auth / identity service:** κοινή ταυτότητα και sessions, με ξεχωριστά application memberships.
+- **RLS:** row-level access policies για κάθε exposed table, συμπεριλαμβανομένου του διαχωρισμού ανά εφαρμογή.
 - **Edge Functions ή ισοδύναμο server runtime:** command handlers, validation, orchestration, AI gateway.
 - **Realtime:** μόνο για κατάλληλες ειδοποιήσεις/ενημερώσεις, όχι ως μοναδική πηγή αλήθειας.
 - **Storage:** εικόνες χαρακτήρων, αντικειμένων, τεράτων, περιοχών και Bosses.
@@ -39,21 +50,22 @@
 
 ## 3. Προτεινόμενες domain περιοχές
 
-1. Identity & Characters
-2. Races, Classes, Stats & Skills
-3. Inventory, Equipment, Crafting & Items
-4. Currency, Wallets, Transactions & Marketplace
-5. Teams, Invitations & Membership Snapshots
-6. Combat, Enemies, Bosses, Combat Logs & Rewards
-7. Quests, Objectives & Progress
-8. World Map, Regions, Locations & Discovery
-9. Homeland, Buildings & Shared Treasury
-10. Creatures, Taming, Bonds, Genetics & Lineages
-11. Kingdoms, Populations, Politics & Diplomacy
-12. Deities, Religions, Faith & Divine Events
-13. World Events, News & Notifications
-14. AI Generation, Validation & Provenance
-15. Audit, Moderation, Anti-abuse & Operations
+1. Shared Identity & Application Memberships
+2. Time By Pass Characters
+3. Races, Classes, Stats & Skills
+4. Inventory, Equipment, Crafting & Items
+5. Currency, Wallets, Transactions & Marketplace
+6. Teams, Invitations & Membership Snapshots
+7. Combat, Enemies, Bosses, Combat Logs & Rewards
+8. Quests, Objectives & Progress
+9. World Map, Regions, Locations & Discovery
+10. Homeland, Buildings & Shared Treasury
+11. Creatures, Taming, Bonds, Genetics & Lineages
+12. Kingdoms, Populations, Politics & Diplomacy
+13. Deities, Religions, Faith & Divine Events
+14. World Events, News & Notifications
+15. AI Generation, Validation & Provenance
+16. Audit, Moderation, Anti-abuse & Operations
 
 ## 4. Κανόνες δεδομένων
 
@@ -81,7 +93,7 @@
 ## 5. Ασφάλεια
 
 - RLS ενεργό σε κάθε πίνακα exposed schema.
-- Πολιτικές με πραγματική εξουσιοδότηση ανά owner/team/role, όχι απλώς έλεγχο authenticated.
+- Πολιτικές με πραγματική εξουσιοδότηση ανά owner/team/role/application, όχι απλώς έλεγχο authenticated.
 - Κανένα authorization decision από user-editable metadata.
 - Service role και AI secrets μόνο σε server-side secrets.
 - Sensitive writes μόνο μέσω ελεγχόμενων server-side commands.
@@ -102,19 +114,20 @@
 ## 7. Προτεινόμενη σειρά τεχνικής υλοποίησης
 
 1. Repository conventions, CI, environment strategy και τεκμηρίωση.
-2. Supabase project link, migrations workflow και security baseline.
-3. Auth, player profile και character creation.
-4. Core data model: races/classes/stats/skills/items.
-5. Server-authoritative movement/action points and quest engine.
-6. Teams, invitations, membership snapshots.
-7. Combat engine, deterministic calculations, rewards and ledgers.
-8. Inventory, equipment, crafting and economy.
-9. World map, discovery, regions and events.
-10. AI generation gateway with schemas and validation.
-11. Creatures, taming, genetics and autonomous simulation.
-12. Kingdoms, diplomacy, deities and player politics.
-13. News, notifications, moderation and operational dashboards.
-14. Load, security, cost and recovery testing.
+2. Επιθεώρηση υφιστάμενου Zelda Supabase schema/auth και ασφαλής σχεδιασμός κοινής ταυτότητας.
+3. Supabase migrations workflow και security baseline με app-level RLS.
+4. Time By Pass membership, player profile και character creation.
+5. Core data model: races/classes/stats/skills/items.
+6. Server-authoritative action points and quest engine.
+7. Teams, invitations, membership snapshots.
+8. Combat engine, deterministic calculations, rewards and ledgers.
+9. Inventory, equipment, crafting and economy.
+10. World map, discovery, regions and events.
+11. AI generation gateway with schemas and validation.
+12. Creatures, taming, genetics and autonomous simulation.
+13. Kingdoms, diplomacy, deities and player politics.
+14. News, notifications, moderation and operational dashboards.
+15. Load, security, cost and recovery testing.
 
 ## 8. Τι δεν πρέπει να γίνει ακόμη
 
@@ -124,13 +137,14 @@
 - Να μη μεταφερθεί λογική μάχης/ανταμοιβών στον browser.
 - Να μη γίνει δημόσιο Storage bucket για ιδιωτικά δεδομένα.
 - Να μη θεωρηθούν τα όρια της Supabase Free μόνιμα ή δεδομένα χωρίς επαλήθευση των τρεχόντων docs/pricing.
+- Να μη γίνει αλλαγή στο Zelda production authentication χωρίς migration plan, δοκιμές και rollback.
 
 ## 9. Επόμενο τεχνικό checkpoint
 
 Πριν από την πρώτη migration:
 - Επιβεβαίωση framework/client.
-- Επιβεβαίωση Supabase project και σύνδεσης.
-- Απόφαση για authentication flow.
+- Επιθεώρηση υφιστάμενου Zelda Supabase schema και authentication.
+- Σχεδιασμός identity linking και app memberships.
 - Οριστικοποίηση action-point reset.
 - Οριστικοποίηση βασικών combat/XP/economy formulas.
 - Δημιουργία migration με Supabase CLI σύμφωνα με την τρέχουσα τεκμηρίωση.
