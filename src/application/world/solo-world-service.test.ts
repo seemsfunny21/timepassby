@@ -60,6 +60,31 @@ describe("solo world gameplay", () => {
     expect(result.energy.remaining).toBe(10);
   });
 
+
+  it("permanently seals a lair after its alpha enemy is defeated", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    await createLocalCharacter({ profileId:"world-5", name:"Arion", raceId:"human", classId:"warrior", now });
+    await startSoloTravel("world-5", "amber-road", now);
+    await completeSoloTravel("world-5", new Date(now.getTime() + 60_000));
+    await startSoloTravel("world-5", "whispering-woods", new Date(now.getTime() + 60_000));
+    await completeSoloTravel("world-5", new Date(now.getTime() + 180_000));
+    await startSoloTravel("world-5", "wolf-den", new Date(now.getTime() + 180_000));
+    await completeSoloTravel("world-5", new Date(now.getTime() + 300_000));
+    await beginSoloEncounter("world-5", new Date(now.getTime() + 300_000));
+
+    let outcome = "ongoing";
+    for (let round = 0; round < 8 && outcome === "ongoing"; round += 1) {
+      outcome = (await attackSoloEncounter("world-5", new Date(now.getTime() + 301_000 + round * 1000))).outcome;
+    }
+    expect(outcome).toBe("victory");
+
+    const sealed = await (await import("./solo-world-service")).transformSoloLair("world-5", new Date(now.getTime() + 310_000));
+    expect(sealed.world.lairStates["wolf-den"]).toBe("sealed");
+    expect(sealed.world.materials["Κυνόδοντας άλφα"]).toBe(0);
+    expect(sealed.energy.remaining).toBe(8);
+    await expect(beginSoloEncounter("world-5", new Date(now.getTime() + 311_000))).rejects.toThrow("μετασχηματιστεί μόνιμα");
+  });
+
   it("keeps the existing legacy journey payload intact", async () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     await createLocalCharacter({ profileId:"world-4", name:"Arion", raceId:"elf", classId:"mage", now });
