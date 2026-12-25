@@ -1,0 +1,28 @@
+# Local persistence implementation
+
+## Scope of this foundation
+
+This implementation establishes the browser-side storage boundary:
+- Dexie/IndexedDB for local character saves, solo event history, daily actions and rolling backups.
+- 24 daily actions reset at 00:00 in Europe/Athens.
+- One local backup snapshot at 23:50 Athens time, with catch-up on next launch if the previous day's backup was missed.
+- Seven recent recovery points are retained.
+- Backup writes and restores run in IndexedDB transactions.
+- The PWA precaches the built application shell and versioned static assets.
+
+## Important limits
+
+The checksum is an accidental-corruption check only; it is not cryptographic proof of player actions. Browser storage can be cleared or lost with the device. A backup cannot recover from total device/site-data loss.
+
+## Group transition boundary
+
+The application-level join/leave protocol is defined in src/application/group/group-transition-service.ts and requires an injected GroupSyncGateway. The concrete Supabase gateway, database schema, RLS policies and Edge Functions are intentionally not deployed yet. The available connected Supabase projects do not identify a dedicated Time By Pass backend, and the identity specification requires preserving existing Zelda authentication. Do not guess a production target.
+
+## Verification
+
+Run:
+- npm run typecheck
+- npm test
+- npm run build
+
+CI repeats all three checks on pushes and pull requests.
