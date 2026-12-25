@@ -24,3 +24,8 @@ backup globally when a profile ID is available.
 `command-outbox-service.ts` persists versioned command envelopes before transmission, claims due work with an expiring lease, retries temporary transport failures using bounded exponential backoff with jitter, preserves the same idempotency key across attempts, records definitive server rejections, and only allows cancellation before the first submission. Acknowledged commands are removed only after the authoritative response has been applied to the local read model. `command-sync-service.ts` batches claimed commands through a transport interface, requires exactly one result per command, applies accepted responses before acknowledgement, retains definitive rejections, and retries missing/duplicate responses or local apply failures with the original idempotency key.
 
 The transport is an interface only: no authenticated network sender or server command endpoint is connected yet, so queued commands are not gameplay confirmations. Dexie v3 scopes outbox records by profile ID and keeps legacy unscoped rows rejected under `legacy-unscoped` rather than exposing them to an arbitrary account.
+
+
+## Legacy daily-action records and D-011
+
+The former 24-action daily pool and 24-move starter journey are legacy prototype mechanics. D-011 replaces them as the intended core gameplay with activity energy and timed travel. Existing profile-scoped records are retained for compatibility; do not delete or reinterpret them as the new energy balance. A versioned, non-destructive migration is required when the replacement gameplay is implemented. The current daily-action service remains in the codebase until that migration and its regression tests are ready; it is not an approved source for new activity-energy rules.
