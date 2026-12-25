@@ -40,7 +40,7 @@ export class SharedAccountService {
   private readonly storage: KeyValueStorage | null;
 
   constructor(private readonly config: SharedAccountServiceConfig) {
-    this.fetcher = config.fetcher ?? fetch;
+    this.fetcher = config.fetcher ?? globalThis.fetch.bind(globalThis);
     this.storage = config.storage === undefined
       ? (typeof window !== "undefined" ? window.sessionStorage : null)
       : config.storage;
