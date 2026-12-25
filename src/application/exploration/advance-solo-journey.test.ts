@@ -31,7 +31,7 @@ describe("advanceSoloJourney", () => {
       discoveredLocationIds: ["homeland", "first-dawn-pass"]
     });
     expect((await ensureDailyActionPool("profile-1", now)).remaining).toBe(20);
-    expect(await localDb.soloEvents.where("type").equals("journey.step").count()).toBe(4);
+    expect(await localDb.soloEvents.toArray().then((events) => events.filter((event) => event.type === "journey.step").length)).toBe(4);
   });
 
   it("unlocks the common map on the 24th move and blocks further personal steps", async () => {
@@ -47,7 +47,7 @@ describe("advanceSoloJourney", () => {
     expect(result?.movesCompleted).toBe(24);
     expect(result?.currentLocation.id).toBe("common-world-gate");
     expect((await ensureDailyActionPool("profile-1", now)).remaining).toBe(0);
-    await expect(advanceSoloJourney("profile-1", now)).rejects.toThrow("already been unlocked");
+    await expect(advanceSoloJourney("profile-1", now)).rejects.toThrow("Ο κοινός χάρτης έχει ήδη ξεκλειδωθεί");
   });
 
   it("does not change journey progress if the daily action pool is empty", async () => {
