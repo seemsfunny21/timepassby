@@ -6,6 +6,8 @@ import type { DailyActionPool } from "./domain/actions/daily-actions";
 import type { CharacterSave } from "./domain/character/local-save-types";
 import { CLASSES, RACES } from "./domain/character/character-catalog";
 import { createLocalCharacter } from "./application/character/create-local-character";
+import { advanceSoloJourney } from "./application/exploration/advance-solo-journey";
+import { COMMON_MAP_UNLOCK_AT, getJourneyLocation } from "./domain/exploration/journey-route";
 import { sharedAccountService } from "./infrastructure/auth/runtime-account-service";
 import type { SharedAccountSession } from "./infrastructure/auth/shared-account-service";
 
@@ -17,6 +19,20 @@ function payloadText(character: CharacterSave, key: string): string {
 function payloadNumber(character: CharacterSave, key: string): number {
   const value = character.payload[key];
   return typeof value === "number" ? value : 0;
+}
+
+function readJourneyView(character: CharacterSave) {
+  const value = character.payload.journey;
+  const journey = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+  const movesCompleted = typeof journey.movesCompleted === "number" ? journey.movesCompleted : 0;
+  const currentLocationId = typeof journey.currentLocationId === "string" ? journey.currentLocationId : "homeland";
+  return {
+    movesCompleted,
+    currentLocation: getJourneyLocation(currentLocationId),
+    commonMapUnlocked: journey.commonMapUnlocked === true
+  };
 }
 
 export default function App() {
@@ -38,6 +54,8 @@ export default function App() {
   const [classId, setClassId] = useState("warrior");
   const [characterBusy, setCharacterBusy] = useState(false);
   const [characterMessage, setCharacterMessage] = useState("");
+  const [journeyBusy, setJourneyBusy] = useState(false);
+  const [journeyMessage, setJourneyMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -176,6 +194,28 @@ export default function App() {
     }
   }
 
+  async function continueJourney() {
+    if (!account || !character || journeyBusy || mode !== "solo") return;
+    setJourneyBusy(true);
+    setJourneyMessage("");
+    try {
+      const result = await advanceSoloJourney(account.profile.id);
+      setCharacter(result.character);
+      setPool(await ensureDailyActionPool(account.profile.id));
+      setJourneyMessage(
+        result.revealedLocation
+          ? "Ανακαλύφθηκε νέα τοποθεσία: " + result.revealedLocation.name
+          : result.commonMapUnlocked
+            ? "Ο κοινός χάρτης ξεκλειδώθηκε."
+            : "Η εξερεύνηση συνεχίζεται. Κάθε τέταρτη κίνηση αποκαλύπτει νέο τόπο."
+      );
+    } catch (error) {
+      setJourneyMessage(error instanceof Error ? error.message : "Η εξερεύνηση δεν ολοκληρώθηκε.");
+    } finally {
+      setJourneyBusy(false);
+    }
+  }
+
   async function submitCharacter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!account || account.membership?.status !== "active" || characterBusy) return;
@@ -198,6 +238,7 @@ export default function App() {
     }
   }
 
+  const journeyView = character ? readJourneyView(character) : null;
   const selectedRace = RACES.find((race) => race.id === raceId);
   const selectedClass = CLASSES.find((item) => item.id === classId);
   const hasActiveMembership = account?.membership?.status === "active";
@@ -307,6 +348,29 @@ export default function App() {
                 ))}
               </div>
               <p className="character-footnote">XP: {payloadNumber(character, "experience")} · Αποθήκευση: {mode === "solo" ? "Τοπική" : "Server"}</p>
+              {journeyView && (
+                <div className="journey-panel">
+                  <div className="journey-heading">
+                    <div>
+                      <p className="eyebrow">ΠΡΟΣΩΠΙΚΗ ΕΞΕΡΕΥΝΗΣΗ</p>
+                      <h3>{journeyView.commonMapUnlocked ? "Ο κοινός χάρτης είναι ανοιχτός" : "Το μονοπάτι προς τον κοινό κόσμο"}</h3>
+                    </div>
+                    <strong>{Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} / {COMMON_MAP_UNLOCK_AT}</strong>
+                  </div>
+                  <progress className="journey-progress" max={COMMON_MAP_UNLOCK_AT} value={Math.min(journeyView.movesCompleted, COMMON_MAP_UNLOCK_AT)} />
+                  <p className="journey-location"><span>Τρέχουσα τοποθεσία</span><strong>{journeyView.currentLocation.name}</strong></p>
+                  <p className="journey-description">{journeyView.commonMapUnlocked
+                    ? "Η πύλη άνοιξε. Η πρόσβαση στον κοινό χάρτη είναι πλέον διαθέσιμη."
+                    : journeyView.currentLocation.description + " Χρειάζονται " + (COMMON_MAP_UNLOCK_AT - journeyView.movesCompleted) + " ακόμη κινήσεις για να ανοίξει ο κοινός χάρτης."}</p>
+                  {!journeyView.commonMapUnlocked && (
+                    <button className="gold-button journey-button" type="button" onClick={continueJourney} disabled={journeyBusy || mode !== "solo" || !pool || pool.remaining < 1}>
+                      {journeyBusy ? "Εξερεύνηση…" : "Συνέχισε την εξερεύνηση · 1 κίνηση"}
+                    </button>
+                  )}
+                  {journeyMessage && <p className="account-feedback">{journeyMessage}</p>}
+                  <small className="journey-rule">Κάθε τέταρτη κίνηση αποκαλύπτει ένα νέο ορόσημο. Η πρόοδος είναι προσωπική και αποθηκεύεται τοπικά.</small>
+                </div>
+              )}
             </>
           ) : (
             <>
