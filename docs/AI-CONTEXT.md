@@ -78,3 +78,17 @@ Treat these as mandatory:
 - Unused actions do not carry over. Do not implement a rolling 24-hour or per-action hourly refill.
 - The solo backup deadline is 23:50 `Europe/Athens`.
 - Use the IANA timezone database via `Intl.DateTimeFormat`; never hardcode UTC+2/UTC+3 offsets.
+
+
+## Shared account authentication constraint
+
+The verified shared identity service is `app-accounts` in Supabase project
+`zrbmsziipzabnniqcpav`. It issues opaque 64-character hexadecimal profile
+tokens stored hashed in `public.app_account_sessions`; these are not Supabase
+Auth JWTs. Time By Pass Edge Functions must validate the token server-side
+against that table and must not assume `auth.uid()` or JWT claims. The
+`timepassby-account` function is deployed with `verify_jwt = false` because
+it performs this explicit validation. Never expose the service-role key.
+Existing Zelda player tokens are a separate credential and must be linked
+through a verified one-time pairing flow, not by collecting or storing the
+player's Zelda PIN/password in Time By Pass.
