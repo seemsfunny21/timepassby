@@ -65,14 +65,3 @@ Requires Node.js 22.12 or newer.
 See [Local Persistence](docs/LOCAL-PERSISTENCE.md) for implemented scope and remaining backend requirements.
 
 
-## Local development
-
-Requires Node.js 22.12 or newer.
-
-- npm install
-- npm run dev
-- npm run typecheck
-- npm test
-- npm run build
-
-See [Local Persistence](docs/LOCAL-PERSISTENCE.md) for implemented scope and remaining backend requirements.
