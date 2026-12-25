@@ -31,6 +31,12 @@ export async function saveSoloMutation(input: {
   now?: Date;
 }): Promise<CharacterSave> {
   const now = input.now ?? new Date();
+  if (input.event.characterId !== input.character.id) {
+    throw new Error("The solo event must belong to the character being saved.");
+  }
+  if (input.actionCost !== undefined && (!Number.isInteger(input.actionCost) || input.actionCost < 0)) {
+    throw new RangeError("Action cost must be a non-negative integer.");
+  }
   await ensureNightlyBackup(now);
 
   return localDb.transaction(
@@ -40,15 +46,15 @@ export async function saveSoloMutation(input: {
     localDb.metadata,
     localDb.dailyActions,
     async () => {
+      const mode = await localDb.metadata.get(MODE_KEY);
+      const lock = await localDb.metadata.get(TRANSITION_LOCK_KEY);
+      if (mode?.value === "group" || lock?.value) throw new SoloModeUnavailableError();
+
       const duplicate = await localDb.soloEvents.get(input.event.id);
       if (duplicate) {
         const saved = await localDb.characters.get(input.character.id);
         if (saved) return saved;
       }
-
-      const mode = await localDb.metadata.get(MODE_KEY);
-      const lock = await localDb.metadata.get(TRANSITION_LOCK_KEY);
-      if (mode?.value === "group" || lock?.value) throw new SoloModeUnavailableError();
 
       const current = await localDb.characters.get(input.character.id);
       if (current && current.version > input.character.version) {
