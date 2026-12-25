@@ -29,7 +29,7 @@ button { font: inherit; }
 button:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offset: 4px; }
 .world {
   position: relative; isolation: isolate; width: 100%; min-height: 100svh; overflow: hidden;
-  background-image: url("https://raw.githubusercontent.com/seemsfunny21/timepassby/main/Map.jpeg");
+  background-image: url("Map.jpeg");
   background-position: center; background-repeat: no-repeat; background-size: 100% 100%;
 }
 .world-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8,10,8,.78), rgba(8,10,8,.08) 36%, rgba(8,10,8,.12) 72%, rgba(8,10,8,.35)); }
