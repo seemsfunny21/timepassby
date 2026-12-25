@@ -13,7 +13,7 @@ describe("solo world gameplay", () => {
   it("travels on connected routes without spending activity energy", async () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     await createLocalCharacter({ profileId:"world-1", name:"Arion", raceId:"human", classId:"warrior", now });
-    const started = await startSoloTravel("world-1", "amber-road", now);
+    const started = await startSoloTravel("world-1", "amber-road", now, () => 1);
     expect(started.world.travel?.toId).toBe("amber-road");
     expect(started.energy.remaining).toBe(12);
 
@@ -48,7 +48,7 @@ describe("solo world gameplay", () => {
   it("charges energy once when a battle starts and awards rewards on victory", async () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     await createLocalCharacter({ profileId:"world-3", name:"Arion", raceId:"human", classId:"warrior", now });
-    await startSoloTravel("world-3", "amber-road", now);
+    await startSoloTravel("world-3", "amber-road", now, () => 1);
     await completeSoloTravel("world-3", new Date(now.getTime() + 60_000));
     await startSoloTravel("world-3", "whispering-woods", new Date(now.getTime() + 60_000));
     await completeSoloTravel("world-3", new Date(now.getTime() + 180_000));
@@ -76,7 +76,7 @@ describe("solo world gameplay", () => {
   it("permanently seals a lair after its alpha enemy is defeated", async () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     await createLocalCharacter({ profileId:"world-5", name:"Arion", raceId:"human", classId:"warrior", now });
-    await startSoloTravel("world-5", "amber-road", now);
+    await startSoloTravel("world-5", "amber-road", now, () => 1);
     await completeSoloTravel("world-5", new Date(now.getTime() + 60_000));
     await startSoloTravel("world-5", "whispering-woods", new Date(now.getTime() + 60_000));
     await completeSoloTravel("world-5", new Date(now.getTime() + 180_000));
