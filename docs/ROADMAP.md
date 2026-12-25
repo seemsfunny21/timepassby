@@ -1,0 +1,104 @@
+# Time By Pass — Implementation Roadmap
+
+> Έκδοση 0.1 · Το repository ξεκινά ως καθαρή βάση τεκμηρίωσης. Κάθε φάση ολοκληρώνεται με δοκιμές και review πριν ξεκινήσει η επόμενη.
+
+## Φάση 0 — Βάση έργου
+- [x] Δημιουργία GitHub repository `seemsfunny21/timepassby`.
+- [x] Αρχική αποτύπωση Master Design.
+- [x] Αρχική τεχνική αρχιτεκτονική.
+- [ ] Επιλογή client framework και package manager.
+- [ ] CI workflow, linting, formatting και type checking.
+- [ ] Environment variable template χωρίς secrets.
+- [ ] Contribution rules και branch strategy.
+
+**Έξοδος:** επαναλήψιμη, ελεγμένη βάση ανάπτυξης.
+
+## Φάση 1 — Supabase και ασφάλεια
+- [ ] Επιβεβαίωση/σύνδεση Supabase project.
+- [ ] Supabase CLI version και τρέχουσα τεκμηρίωση.
+- [ ] Local migrations workflow.
+- [ ] Auth configuration.
+- [ ] RLS baseline και tests.
+- [ ] Storage policies και private/public asset strategy.
+- [ ] Backup/export strategy.
+
+**Έξοδος:** ασφαλές backend foundation, χωρίς gameplay assumptions.
+
+## Φάση 2 — Πρώτο playable vertical slice
+- [ ] Εγγραφή/σύνδεση.
+- [ ] Δημιουργία ενός χαρακτήρα.
+- [ ] Προφίλ, φυλή, κλάση, βασικά stats.
+- [ ] Action points και μία αρχική αποστολή.
+- [ ] Ένας NPC εχθρός και μία card-based μάχη.
+- [ ] Server-side υπολογισμός αποτελέσματος.
+- [ ] XP, νομίσματα και inventory reward.
+- [ ] Ιστορικό ενεργειών και idempotency tests.
+
+**Έξοδος:** ένας παίκτης μπορεί να συνδεθεί, να παίξει μία μικρή αποστολή και να λάβει σωστά αποθηκευμένες ανταμοιβές.
+
+## Φάση 3 — Ομαδικό παιχνίδι
+- [ ] Invitations και αποδοχή/απόρριψη.
+- [ ] Ομάδα έως 10 μελών.
+- [ ] Αρχηγία και μεταβίβαση.
+- [ ] Membership snapshots.
+- [ ] Ασύγχρονη κοινή μάχη.
+- [ ] Auto-selection ενεργών Skills για online/offline μέλη.
+- [ ] XP scaling, contribution tracking και defeat penalties.
+- [ ] Regression tests για ταυτόχρονες επιθέσεις.
+
+**Έξοδος:** λειτουργική συνεργατική μάχη χωρίς ανάγκη ταυτόχρονης σύνδεσης.
+
+## Φάση 4 — Περιεχόμενο και οικονομία
+- [ ] Εξοπλισμός και 8 slots.
+- [ ] Loot tables και rarity.
+- [ ] Crafting/upgrade +0 έως +10.
+- [ ] Wallet/transaction ledger.
+- [ ] NPC shops και Marketplace.
+- [ ] Ασφαλείς ανταλλαγές.
+- [ ] Anti-duplication και anti-exploit tests.
+
+## Φάση 5 — Κόσμος και εξερεύνηση
+- [ ] World map, regions και locations.
+- [ ] Discovery/reveal rules.
+- [ ] Homeland και κοινές εγκαταστάσεις.
+- [ ] Quests και persistent world events.
+- [ ] Bosses με persistent HP.
+- [ ] World news και notifications.
+
+## Φάση 6 — Infinite Creation
+- [ ] AI gateway στον server.
+- [ ] Versioned schemas για items, enemies, quests και regions.
+- [ ] Validation engine για stats, rewards, rarity και lore.
+- [ ] Generation queue, retries, rate limits και cost limits.
+- [ ] Image generation/storage pipeline.
+- [ ] Provenance και moderation.
+- [ ] Έλεγχος ότι αποτυχημένο/μη έγκυρο generation δεν αλλάζει canonical state.
+
+## Φάση 7 — Ζωντανός κόσμος
+- [ ] Πλάσματα, εξημέρωση και δεσμοί.
+- [ ] Γενεαλογία και οικοσυστήματα.
+- [ ] Αυτόνομη εξέλιξη NPC/πληθυσμών.
+- [ ] Βασίλεια, πολιτική και διπλωματία.
+- [ ] Θεότητες, πίστη και θεϊκά γεγονότα.
+- [ ] Συντεχνίες και παίκτες σε πολιτικούς ρόλους.
+- [ ] Event-driven simulation και ιστορική μνήμη.
+
+## Φάση 8 — Σταθεροποίηση και κυκλοφορία
+- [ ] Security review και RLS tests.
+- [ ] Load/concurrency tests.
+- [ ] Economy/balance simulation.
+- [ ] Cost monitoring και budget limits.
+- [ ] Backup/restore rehearsal.
+- [ ] Mobile usability and accessibility review.
+- [ ] Closed alpha με έως 10 παίκτες.
+- [ ] Bug triage, regression tests και release checklist.
+
+## Κριτήρια ολοκλήρωσης κάθε φάσης
+
+Καμία φάση δεν θεωρείται ολοκληρωμένη μόνο επειδή ο κώδικας γράφτηκε. Απαιτούνται:
+1. Έλεγχος τύπων/lint/build όπου εφαρμόζεται.
+2. Δοκιμές λογικής και αποτυχίας.
+3. Έλεγχος permissions/RLS για νέα δεδομένα.
+4. Επιβεβαίωση πραγματικής συμπεριφοράς σε backend.
+5. Καταγραφή γνωστών περιορισμών.
+6. Commit με σαφές μήνυμα και ενημέρωση roadmap.
