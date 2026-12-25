@@ -1,0 +1,72 @@
+import "fake-indexeddb/auto";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createLocalCharacter } from "../character/create-local-character";
+import { localDb } from "../../infrastructure/local/database";
+import { attackSoloEncounter, beginSoloEncounter, completeSoloTravel, getSoloWorldSnapshot, startSoloTravel } from "./solo-world-service";
+
+describe("solo world gameplay", () => {
+  beforeEach(async () => {
+    await localDb.delete();
+    await localDb.open();
+  });
+
+  it("travels on connected routes without spending activity energy", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    await createLocalCharacter({ profileId:"world-1", name:"Arion", raceId:"human", classId:"warrior", now });
+    const started = await startSoloTravel("world-1", "amber-road", now);
+    expect(started.world.travel?.toId).toBe("amber-road");
+    expect(started.energy.remaining).toBe(12);
+
+    const early = await completeSoloTravel("world-1", new Date(now.getTime() + 59_000));
+    expect(early.world.currentLocationId).toBe("homeland");
+
+    const arrived = await completeSoloTravel("world-1", new Date(now.getTime() + 60_000));
+    expect(arrived.world.currentLocationId).toBe("amber-road");
+    expect(arrived.world.travel).toBeNull();
+    expect(arrived.world.discoveredLocationIds).toContain("amber-road");
+    expect(arrived.energy.remaining).toBe(12);
+  });
+
+  it("rejects travel to a non-adjacent location", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    await createLocalCharacter({ profileId:"world-2", name:"Arion", raceId:"human", classId:"warrior", now });
+    await expect(startSoloTravel("world-2", "wolf-den", now)).rejects.toThrow("δεν συνδέεται");
+  });
+
+  it("charges energy once when a battle starts and awards rewards on victory", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    await createLocalCharacter({ profileId:"world-3", name:"Arion", raceId:"human", classId:"warrior", now });
+    await startSoloTravel("world-3", "amber-road", now);
+    await completeSoloTravel("world-3", new Date(now.getTime() + 60_000));
+    await startSoloTravel("world-3", "whispering-woods", new Date(now.getTime() + 60_000));
+    await completeSoloTravel("world-3", new Date(now.getTime() + 180_000));
+
+    const started = await beginSoloEncounter("world-3", new Date(now.getTime() + 180_000));
+    expect(started.energy.remaining).toBe(10);
+    expect(started.world.battle?.enemyId).toBe("wood-wolf");
+
+    let outcome = "ongoing";
+    let result = started;
+    for (let round = 0; round < 8 && outcome === "ongoing"; round += 1) {
+      const attack = await attackSoloEncounter("world-3", new Date(now.getTime() + 181_000 + round * 1000));
+      outcome = attack.outcome;
+      result = attack.snapshot;
+    }
+    expect(outcome).toBe("victory");
+    expect(result.world.battle).toBeNull();
+    expect(result.world.gold).toBeGreaterThan(0);
+    expect(result.character.payload.experience).toBe(22);
+    expect(result.world.materials["Δέρμα θηρίου"]).toBe(1);
+    expect(result.energy.remaining).toBe(10);
+  });
+
+  it("keeps the existing legacy journey payload intact", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    await createLocalCharacter({ profileId:"world-4", name:"Arion", raceId:"elf", classId:"mage", now });
+    const before = await getSoloWorldSnapshot("world-4", now);
+    expect(before.character.payload.journey).toBeDefined();
+    await startSoloTravel("world-4", "amber-road", now);
+    const saved = await localDb.characters.where("profileId").equals("world-4").first();
+    expect(saved?.payload.journey).toEqual(before.character.payload.journey);
+  });
+});
