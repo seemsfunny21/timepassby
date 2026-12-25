@@ -3,6 +3,7 @@ import {
   spendDailyActions,
   type DailyActionPool
 } from "../../domain/actions/daily-actions";
+import { getNextAthensMidnight } from "../../domain/time/athens-clock";
 import { localDb } from "./database";
 
 const ACTION_POOL_KEY = "daily-action-pool";
@@ -26,4 +27,30 @@ export async function spendActions(amount: number, now = new Date()): Promise<Da
     await localDb.dailyActions.put({ key: ACTION_POOL_KEY, value: next });
     return next;
   });
+}
+
+export function startDailyActionResetScheduler(onReset: (pool: DailyActionPool) => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopped = false;
+
+  const schedule = () => {
+    if (timer) clearTimeout(timer);
+    if (stopped) return;
+    const now = new Date();
+    const nextReset = getNextAthensMidnight(now);
+    timer = setTimeout(async () => {
+      try {
+        const pool = await ensureDailyActionPool(new Date());
+        onReset(pool);
+      } finally {
+        schedule();
+      }
+    }, Math.max(0, nextReset.getTime() - now.getTime()));
+  };
+
+  schedule();
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+  };
 }
