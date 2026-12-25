@@ -183,9 +183,9 @@ Solo and group data must be explicitly classified and stored separately in local
 ### 12.2 Nightly solo backup
 
 - While the character is in solo mode, create one automatic local backup snapshot per night at 23:50 `Europe/Athens`, ten minutes before the fixed daily action reset at 00:00.
-- The backup is local-only and must not upload solo progress to Supabase. Keep a rolling set of prior snapshots so a damaged latest save can be recovered.
+- The backup is local-only and must not upload solo progress to Supabase. Keep a rolling set of prior snapshots so a damaged latest save can be recovered. Each snapshot includes the character, solo event history and the daily action pool.
 - The backup process must be atomic: write and verify the new snapshot before marking it as the latest successful backup; never overwrite the only known-good snapshot first.
-- If the browser is closed or the platform does not run background work at the scheduled time, perform any overdue backup on the next app launch before allowing further solo mutations. Browser background execution is best-effort and cannot be guaranteed while the app is closed.
+- If the browser is closed or the platform does not run background work at the scheduled time, perform any overdue backup on the next app launch before refreshing the new day's action pool or allowing further solo mutations. Preserve the previous day's stored action pool in that catch-up snapshot. Browser background execution is best-effort and cannot be guaranteed while the app is closed.
 - The daily action pool contains up to 24 moves and refills to 24 at 00:00 `Europe/Athens`; unused moves do not carry over. The reset is based on the Athens calendar date, not elapsed 24-hour intervals. DST changes are handled by the IANA time zone database.
 - IndexedDB snapshots protect against application-level save corruption, but they are not protection against the user clearing all site data, browser-profile loss or device loss. A portable export/restore feature would require a separate decision.
 
