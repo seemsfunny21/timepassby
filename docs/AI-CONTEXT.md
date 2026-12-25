@@ -73,10 +73,10 @@ Treat these as mandatory:
 - For details and acceptance tests, read `docs/OFFLINE-FIRST-ARCHITECTURE.md`.
 
 
-## Daily action clock (D-009)
-- The movement pool is 24 actions and refills to 24 at 00:00 in `Europe/Athens`.
-- Unused actions do not carry over. Do not implement a rolling 24-hour or per-action hourly refill.
-- The solo backup deadline is 23:50 `Europe/Athens`.
+## Legacy daily movement pool (D-009; superseded by D-011)
+- The 24-action movement pool and its midnight reset are retained only for compatibility with the legacy prototype and existing local records.
+- Do not use this pool as the new activity-energy system or extend it into new gameplay.
+- The local backup schedule remains daily at/after 23:50 `Europe/Athens`; it is no longer defined as preparation for a movement-pool reset.
 - Use the IANA timezone database via `Intl.DateTimeFormat`; never hardcode UTC+2/UTC+3 offsets.
 
 
