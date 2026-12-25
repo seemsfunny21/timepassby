@@ -127,7 +127,7 @@ h1 { margin-bottom: 0; font-family: Georgia, serif; font-size: 23px; font-weight
   border-radius: 9px; background: linear-gradient(135deg, #B18B4D, #806235);
   color: #17130D; font-weight: 700; cursor: pointer;
 }
-.gold-button:disabled, .quiet-button:disabled { opacity: 0.55; cursor: wait; }
+.gold-button:disabled, .quiet-button:disabled { opacity: 0.55; cursor: not-allowed; }
 .account-form .gold-button { align-self: end; }
 .account-signed-in { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
 .account-signed-in > div { flex: 1 1 240px; }
