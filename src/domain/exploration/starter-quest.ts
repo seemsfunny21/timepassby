@@ -35,6 +35,8 @@ export function getStarterQuestProgress(value: unknown): StarterQuestProgress {
     movesRequired: COMMON_MAP_UNLOCK_AT,
     landmarksDiscovered,
     landmarksRequired: REQUIRED_LANDMARKS,
-    completed: journey.commonMapUnlocked === true && movesCompleted >= COMMON_MAP_UNLOCK_AT
+    completed: journey.commonMapUnlocked === true
+      && movesCompleted >= COMMON_MAP_UNLOCK_AT
+      && landmarksDiscovered >= REQUIRED_LANDMARKS
   };
 }
