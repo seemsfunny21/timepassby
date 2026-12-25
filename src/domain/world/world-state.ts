@@ -5,6 +5,7 @@ export interface ActiveTravel {
   toId: string;
   startedAt: string;
   arrivesAt: string;
+  ambushEnemyId?: string | null;
 }
 
 export interface ActiveBattle {
