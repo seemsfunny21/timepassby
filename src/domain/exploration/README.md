@@ -12,7 +12,9 @@ future common world map.
 - Every fourth step reveals a new versioned landmark.
 - The 24th step reveals the common-map gate and unlocks the common map.
 - This route does not yet implement free travel between discovered locations,
-  map rendering, random encounters, quests, combat or rewards.
+  map rendering, random encounters, combat or item/XP rewards. The first
+  starter quest is a derived view over this route: it tracks 24 moves and six
+  revealed landmarks, and grants only the already-defined common-map access.
 
 ## Data ownership
 The route and its landmark descriptions are static versioned content in Git.
