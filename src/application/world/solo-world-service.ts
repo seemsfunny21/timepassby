@@ -1,4 +1,5 @@
 import type { CharacterSave } from "../../domain/character/local-save-types";
+import { applyExperience } from "../../domain/character/progression";
 import { refreshActivityEnergy, type ActivityEnergy } from "../../domain/actions/activity-energy";
 import { getTravelMinutes, getWorldLocation, WORLD_ENEMIES } from "../../domain/world/world-map";
 import { getDynamicPatrol, isPatrolActive } from "../../domain/world/dynamic-threats";
@@ -208,7 +209,9 @@ export async function attackSoloEncounter(profileId: string, now = new Date()): 
       dynamicPatrol: source === "patrol" ? null : world.dynamicPatrol,
       lairCooldowns: source === "patrol" ? world.lairCooldowns : { ...world.lairCooldowns, [battle.locationId]: new Date(now.getTime() + cooldownMinutes * 60_000).toISOString() }
     };
-    message = `Νίκη! Κέρδισες ${rewardExperience} XP και ${rewardGold} χρυσό.`;
+    message = progression.levelsGained > 0
+      ? `Νίκη! Κέρδισες ${rewardExperience} XP, ${rewardGold} χρυσό και ανέβηκες στο επίπεδο ${progression.level}.`
+      : `Νίκη! Κέρδισες ${rewardExperience} XP και ${rewardGold} χρυσό.`;
   } else {
     enemyDamage = enemy.attack;
     const heroHealth = Math.max(0, battle.heroHealth - enemyDamage);
@@ -221,7 +224,12 @@ export async function attackSoloEncounter(profileId: string, now = new Date()): 
     }
   }
 
-  const nextPayload = { ...character.payload, experience: Number(character.payload.experience ?? 0) + rewardExperience };
+  const progression = applyExperience(
+    Number(character.payload.experience ?? 0),
+    Number(character.payload.level ?? 1),
+    rewardExperience
+  );
+  const nextPayload = { ...character.payload, experience: progression.experience, level: progression.level };
   const saved = await saveSoloMutation({
     character: { ...character, payload: { ...nextPayload, worldState: jsonValue(nextWorld) } },
     now,
