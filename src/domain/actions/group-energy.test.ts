@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyGroupEnergyEntry, createGroupEnergy, refreshGroupEnergy } from "./group-energy";
+import { applyGroupEnergyEntry, createGroupEnergy, payForGroupActivity, refreshGroupEnergy } from "./group-energy";
 
 describe("group energy ledger", () => {
   it("creates a shared reserve with a daily baseline grant", () => {
