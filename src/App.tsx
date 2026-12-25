@@ -1,16 +1,31 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ensureDailyActionPool, startDailyActionResetScheduler } from "./infrastructure/local/daily-action-service";
-import { getGameplayMode } from "./infrastructure/local/solo-save-service";
+import { getGameplayMode, getLocalCharacter } from "./infrastructure/local/solo-save-service";
 import { ensureNightlyBackup, startNightlyBackupScheduler } from "./infrastructure/local/backup-service";
 import type { DailyActionPool } from "./domain/actions/daily-actions";
+import type { CharacterSave } from "./domain/character/local-save-types";
+import { CLASSES, RACES } from "./domain/character/character-catalog";
+import { createLocalCharacter } from "./application/character/create-local-character";
 import { sharedAccountService } from "./infrastructure/auth/runtime-account-service";
 import type { SharedAccountSession } from "./infrastructure/auth/shared-account-service";
+
+function payloadText(character: CharacterSave, key: string): string {
+  const value = character.payload[key];
+  return typeof value === "string" ? value : "";
+}
+
+function payloadNumber(character: CharacterSave, key: string): number {
+  const value = character.payload[key];
+  return typeof value === "number" ? value : 0;
+}
 
 export default function App() {
   const [pool, setPool] = useState<DailyActionPool | null>(null);
   const [mode, setMode] = useState<"solo" | "group">("solo");
-  const [backupStatus, setBackupStatus] = useState("Έλεγχος τοπικής αποθήκευσης…");
+  const [backupStatus, setBackupStatus] = useState("Σύνδεσε τον λογαριασμό σου για να ανοίξει η προσωπική αποθήκευση.");
   const [storageReady, setStorageReady] = useState(false);
+  const [character, setCharacter] = useState<CharacterSave | null>(null);
+  const [characterReady, setCharacterReady] = useState(false);
   const [account, setAccount] = useState<SharedAccountSession | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
@@ -18,53 +33,11 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
   const [authReady, setAuthReady] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    const refresh = async () => {
-      try {
-        const currentMode = await getGameplayMode();
-        if (!active) return;
-        setMode(currentMode);
-        if (currentMode === "solo") {
-          const backup = await ensureNightlyBackup();
-          const currentPool = await ensureDailyActionPool();
-          if (!active) return;
-          setPool(currentPool);
-          setBackupStatus(
-            backup.created
-              ? "Δημιουργήθηκε τοπικό αντίγραφο ασφαλείας."
-              : "Η τοπική αποθήκευση είναι ενημερωμένη."
-          );
-        } else {
-          setPool(null);
-          setBackupStatus("Η προσωπική πρόοδος ακολουθεί την επιβεβαιωμένη ομαδική κατάσταση του server.");
-        }
-        setStorageReady(true);
-      } catch {
-        if (!active) return;
-        setBackupStatus("Δεν ήταν δυνατός ο έλεγχος της τοπικής αποθήκευσης.");
-        setStorageReady(false);
-      }
-    };
-
-    void refresh();
-    const stopBackupScheduler = startNightlyBackupScheduler(() => { void refresh(); });
-    const stopActionScheduler = startDailyActionResetScheduler((nextPool) => {
-      if (active) setPool(nextPool);
-    });
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void refresh();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      active = false;
-      stopBackupScheduler();
-      stopActionScheduler();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
+  const [characterName, setCharacterName] = useState("");
+  const [raceId, setRaceId] = useState("human");
+  const [classId, setClassId] = useState("warrior");
+  const [characterBusy, setCharacterBusy] = useState(false);
+  const [characterMessage, setCharacterMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -84,6 +57,70 @@ export default function App() {
       });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const profileId = account?.membership?.status === "active" ? account.profile.id : null;
+    if (!authReady || !profileId) {
+      setPool(null);
+      setCharacter(null);
+      setCharacterReady(true);
+      setStorageReady(false);
+      setMode("solo");
+      return;
+    }
+
+    let active = true;
+    const refresh = async () => {
+      try {
+        const currentMode = await getGameplayMode(profileId);
+        if (!active) return;
+        setMode(currentMode);
+        if (currentMode === "solo") {
+          const backup = await ensureNightlyBackup(profileId);
+          const currentPool = await ensureDailyActionPool(profileId);
+          const currentCharacter = await getLocalCharacter(profileId);
+          if (!active) return;
+          setPool(currentPool);
+          setCharacter(currentCharacter ?? null);
+          setCharacterReady(true);
+          setBackupStatus(
+            backup.created
+              ? "Δημιουργήθηκε τοπικό αντίγραφο ασφαλείας."
+              : "Η τοπική αποθήκευση είναι ενημερωμένη."
+          );
+        } else {
+          setPool(null);
+          setCharacter(await getLocalCharacter(profileId) ?? null);
+          setCharacterReady(true);
+          setBackupStatus("Η προσωπική πρόοδος ακολουθεί την επιβεβαιωμένη ομαδική κατάσταση του server.");
+        }
+        setStorageReady(true);
+      } catch {
+        if (!active) return;
+        setBackupStatus("Δεν ήταν δυνατός ο έλεγχος της τοπικής αποθήκευσης.");
+        setStorageReady(false);
+        setCharacterReady(true);
+      }
+    };
+
+    setCharacterReady(false);
+    void refresh();
+    const stopBackupScheduler = startNightlyBackupScheduler(profileId, () => { void refresh(); });
+    const stopActionScheduler = startDailyActionResetScheduler(profileId, (nextPool) => {
+      if (active) setPool(nextPool);
+    });
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      active = false;
+      stopBackupScheduler();
+      stopActionScheduler();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [authReady, account?.profile.id, account?.membership?.status]);
 
   async function submitAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,6 +166,8 @@ export default function App() {
     try {
       await sharedAccountService.logout();
       setAccount(null);
+      setPool(null);
+      setCharacter(null);
       setAuthMessage("Αποσυνδέθηκες από τον κοινό λογαριασμό.");
     } catch (error) {
       setAuthMessage(error instanceof Error ? error.message : "Η αποσύνδεση απέτυχε.");
@@ -136,6 +175,32 @@ export default function App() {
       setAuthBusy(false);
     }
   }
+
+  async function submitCharacter(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!account || account.membership?.status !== "active" || characterBusy) return;
+    setCharacterBusy(true);
+    setCharacterMessage("");
+    try {
+      const created = await createLocalCharacter({
+        profileId: account.profile.id,
+        name: characterName,
+        raceId,
+        classId
+      });
+      setCharacter(created);
+      setPool(await ensureDailyActionPool(account.profile.id));
+      setCharacterMessage("Ο χαρακτήρας δημιουργήθηκε και αποθηκεύτηκε τοπικά.");
+    } catch (error) {
+      setCharacterMessage(error instanceof Error ? error.message : "Δεν ήταν δυνατή η δημιουργία χαρακτήρα.");
+    } finally {
+      setCharacterBusy(false);
+    }
+  }
+
+  const selectedRace = RACES.find((race) => race.id === raceId);
+  const selectedClass = CLASSES.find((item) => item.id === classId);
+  const hasActiveMembership = account?.membership?.status === "active";
 
   return (
     <main className="app-shell">
@@ -152,8 +217,8 @@ export default function App() {
         <p className="eyebrow">Η ΑΡΧΗ ΤΟΥ ΤΑΞΙΔΙΟΥ</p>
         <h2>Ο κόσμος περιμένει.</h2>
         <p className="intro-copy">
-          Η προσωπική σου πρόοδος solo αποθηκεύεται στη συσκευή. Ο κοινός λογαριασμός
-          ενεργοποιείται ξεχωριστά για το Time By Pass.
+          Ένας ζωντανός κόσμος High Fantasy. Η προσωπική σου πρόοδος solo αποθηκεύεται
+          στη συσκευή σου, ενώ οι κοινές περιπέτειες επικυρώνονται από τον server.
         </p>
       </section>
 
@@ -209,15 +274,90 @@ export default function App() {
         {authMessage && <p className="account-feedback">{authMessage}</p>}
       </section>
 
+      {hasActiveMembership && (
+        <section className="character-panel" aria-live="polite">
+          {!characterReady ? (
+            <p className="account-feedback">Έλεγχος προσωπικού χαρακτήρα…</p>
+          ) : character ? (
+            <>
+              <div className="character-card-heading">
+                <div>
+                  <p className="eyebrow">Ο ΗΡΩΑΣ ΣΟΥ</p>
+                  <h2>{payloadText(character, "name")}</h2>
+                  <p className="character-subtitle">
+                    {RACES.find((race) => race.id === payloadText(character, "raceId"))?.name ?? "Άγνωστη φυλή"}
+                    {" · "}
+                    {CLASSES.find((item) => item.id === payloadText(character, "classId"))?.name ?? "Άγνωστη κλάση"}
+                  </p>
+                </div>
+                <div className="character-level">
+                  <span>LEVEL</span>
+                  <strong>{payloadNumber(character, "level")}</strong>
+                </div>
+              </div>
+              <div className="character-stats">
+                {Object.entries((character.payload.attributes ?? {}) as Record<string, unknown>).map(([key, value]) => (
+                  <div className="character-stat" key={key}>
+                    <span>{({
+                      strength: "Δύναμη", vitality: "Ζωτικότητα", endurance: "Αντοχή",
+                      agility: "Ευκινησία", intelligence: "Νοημοσύνη", wisdom: "Σοφία", luck: "Τύχη"
+                    } as Record<string, string>)[key] ?? key}</span>
+                    <strong>{typeof value === "number" ? value : "—"}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="character-footnote">XP: {payloadNumber(character, "experience")} · Αποθήκευση: {mode === "solo" ? "Τοπική" : "Server"}</p>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">ΔΗΜΙΟΥΡΓΙΑ ΧΑΡΑΚΤΗΡΑ</p>
+              <h2>Διάλεξε την αρχή της ιστορίας σου.</h2>
+              <p className="character-intro">Ένας χαρακτήρας για όλη την πορεία σου, είτε ταξιδεύεις μόνος είτε με ομάδα.</p>
+              <form className="character-form" onSubmit={submitCharacter}>
+                <label>
+                  Όνομα ήρωα
+                  <input value={characterName} onChange={(event) => setCharacterName(event.target.value)} minLength={2} maxLength={20} placeholder="Π.χ. Arion Vale" required />
+                </label>
+                <div className="character-choice-grid">
+                  <label>
+                    Φυλή
+                    <select value={raceId} onChange={(event) => setRaceId(event.target.value)}>
+                      {RACES.map((race) => <option value={race.id} key={race.id}>{race.name}</option>)}
+                    </select>
+                    <small>{selectedRace?.description}</small>
+                  </label>
+                  <label>
+                    Κλάση
+                    <select value={classId} onChange={(event) => setClassId(event.target.value)}>
+                      {CLASSES.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+                    </select>
+                    <small>{selectedClass?.description}</small>
+                  </label>
+                </div>
+                <div className="character-starting-note">
+                  <span>LEVEL 1</span>
+                  <span>7 βασικά χαρακτηριστικά</span>
+                  <span>8 κενές θέσεις εξοπλισμού</span>
+                </div>
+                <button className="gold-button" type="submit" disabled={characterBusy || characterName.trim().length < 2}>
+                  {characterBusy ? "Δημιουργία…" : "Δημιουργία χαρακτήρα"}
+                </button>
+              </form>
+              {characterMessage && <p className="account-feedback">{characterMessage}</p>}
+            </>
+          )}
+        </section>
+      )}
+
       <section className="status-grid" aria-live="polite">
         <article className="status-card">
           <span className="card-label">Ημερήσιες κινήσεις</span>
-          <strong className="action-count">{mode === "solo" && pool ? pool.remaining : "—"}<small> / 24</small></strong>
+          <strong className="action-count">{hasActiveMembership && mode === "solo" && pool ? pool.remaining : "—"}<small> / 24</small></strong>
           <p>{mode === "solo" ? "Πλήρης ανανέωση στις 00:00 · Europe/Athens" : "Επιβεβαιώνεται από τον server"}</p>
         </article>
         <article className="status-card">
           <span className="card-label">Τοπικό αντίγραφο</span>
-          <strong className="status-value">{storageReady ? "Ενεργό" : "Έλεγχος…"}</strong>
+          <strong className="status-value">{storageReady ? "Ενεργό" : "Αναμονή"}</strong>
           <p>{backupStatus}</p>
         </article>
       </section>
@@ -225,19 +365,19 @@ export default function App() {
       <section className="notice-panel">
         <h3>Ενεργή υποδομή</h3>
         <ul>
-          <li>Τοπική βάση IndexedDB μέσω Dexie.</li>
+          <li>Προσωπικός χαρακτήρας με απομόνωση δεδομένων ανά λογαριασμό.</li>
+          <li>Τοπική βάση IndexedDB και νυχτερινά αντίγραφα ασφαλείας.</li>
           <li>24 κινήσεις που ανανεώνονται κάθε μεσάνυχτα στην ώρα Ελλάδας.</li>
-          <li>Νυχτερινό backup στις 23:50 με διατήρηση επτά προηγούμενων αντιγράφων.</li>
           <li>Κοινή ταυτότητα με ανεξάρτητη συμμετοχή Time By Pass.</li>
           <li>Offline app shell μέσω PWA και Service Worker.</li>
         </ul>
         <p className="muted-note">
-          Η ομαδική είσοδος θα ενεργοποιηθεί όταν ολοκληρωθούν οι server-side
-          προσκλήσεις, η επικύρωση εισαγωγής χαρακτήρα και ο συγχρονισμός.
+          Η δημιουργία χαρακτήρα είναι το πρώτο solo βήμα. Οι μάχες, οι αποστολές
+          και η ομαδική λειτουργία θα προστεθούν με server-side επικύρωση.
         </p>
       </section>
 
-      <footer className="app-footer">TIME BY PASS · FOUNDATION 0.2</footer>
+      <footer className="app-footer">TIME BY PASS · FOUNDATION 0.3</footer>
     </main>
   );
 }
