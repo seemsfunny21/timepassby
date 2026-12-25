@@ -77,6 +77,10 @@ Commands must carry a schema/version and the minimum expected entity version nee
 
 Synchronize in batches where safe. Do not send a request for every UI interaction, animation, tab switch or local read. Reconnect, foreground activation and explicit critical actions may trigger synchronization. Use bounded retry with backoff and jitter; do not create an aggressive polling loop.
 
+### Current implementation status
+
+The client now has a profile-scoped Dexie command envelope with schema version, expected entity versions, idempotency key, durable pre-send persistence, bounded batch claiming, expiring leases, bounded exponential retry with jitter, explicit rejection retention and cancellation only before first submission. This is only the local queue lifecycle. An authenticated sender, server acknowledgement protocol, authoritative command handlers and conflict-resolution UX are still required before any queued action can be treated as accepted.
+
 ## 6. Combat and battle reports
 
 Combat remains server-authoritative because multiple players can attack the same persistent enemy or Boss.
