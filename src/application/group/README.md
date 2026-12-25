@@ -8,3 +8,7 @@ the final authoritative personal-character snapshot on departure.
 
 The Supabase HTTP adapter is in src/infrastructure/group. The server-side
 Edge Functions, schema, RLS and account-session integration remain pending.
+
+## Verification
+- `group-transition-service.test.ts` exercises confirmed join, failed-import retry with the same idempotency key, incomplete server acknowledgement, confirmed departure and failed departure.
+- Tests use fake IndexedDB and do not call a live Supabase project.
