@@ -158,7 +158,7 @@ export function WorldMapPanel({ profileId, mode, onCharacterChange }: Props) {
               style={{left:`${location.x}%`,top:`${location.y}%`}}
               onClick={() => setSelectedId(location.id)}
               aria-label={known ? location.name : "Άγνωστη τοποθεσία"}
-              disabled={!known}
+              disabled={!known || Boolean(battle)}
             >
               <span>{known ? locationSymbol(location) : "?"}</span>
               <small>{known ? location.name : "Άγνωστο"}</small>
