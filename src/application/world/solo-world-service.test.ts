@@ -27,6 +27,18 @@ describe("solo world gameplay", () => {
     expect(arrived.energy.remaining).toBe(12);
   });
 
+
+  it("can trigger a warned ambush when a risky route is chosen", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    await createLocalCharacter({ profileId:"world-6", name:"Arion", raceId:"human", classId:"warrior", now });
+    const started = await startSoloTravel("world-6", "amber-road", now, () => 0);
+    expect(started.world.travel?.ambushEnemyId).toBe("road-bandit");
+    const arrived = await completeSoloTravel("world-6", new Date(now.getTime() + 60_000));
+    expect(arrived.world.currentLocationId).toBe("amber-road");
+    expect(arrived.world.battle?.enemyId).toBe("road-bandit");
+    expect(arrived.energy.remaining).toBe(10);
+  });
+
   it("rejects travel to a non-adjacent location", async () => {
     const now = new Date("2026-12-25T10:00:00.000Z");
     await createLocalCharacter({ profileId:"world-2", name:"Arion", raceId:"human", classId:"warrior", now });
