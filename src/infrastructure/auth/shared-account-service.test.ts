@@ -19,6 +19,36 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe("SharedAccountService", () => {
+
+  it("calls the browser fetch function with its required global receiver by default", async () => {
+    const storage = new MemoryStorage();
+    const fetchMock = vi.fn(async function (this: unknown) {
+      expect(this).toBe(globalThis);
+      return jsonResponse(
+        fetchMock.mock.calls.length === 1
+          ? { ok: true, profileToken: token, profile }
+          : fetchMock.mock.calls.length === 2
+            ? { ok: true, profile }
+            : { ok: true, profile, membership: { status: "active" }, linkedApps: [] }
+      );
+    }) as unknown as typeof fetch;
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const service = new SharedAccountService({
+        projectUrl: "https://example.supabase.co",
+        publishableKey: "sb_publishable_test",
+        storage
+      });
+
+      const session = await service.login("tester", "correct-horse-battery");
+
+      expect(session.profile.id).toBe("profile-1");
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("registers through the shared account service and stores only the opaque profile token", async () => {
     const storage = new MemoryStorage();
     const fetcher = vi.fn()
