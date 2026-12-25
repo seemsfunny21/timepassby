@@ -296,15 +296,20 @@ A team attack is one logical server command. The server captures the official me
 The initial team target remains up to 10 players. Ten players each submitting one attack near the same time can generate up to ten attack commands, but this is not a fixed maximum of ten battle reports per hour: accumulated movement points and multiple actions can increase volume. A single team attack can also include several members' automated actions while remaining one logical command. Optimize through command batching where ordering permits, transactional resolution, compact reports and selective refresh. Measure actual usage under ten-player concurrency tests before making quota or hourly-volume claims.
 
 
-## 18. Solo-local and group-synchronized persistence
+## 18. One character across solo and group modes
 
-Time By Pass has two explicit gameplay persistence modes:
+Time By Pass has one character and one continuous personal progression track. The persistence path changes with the gameplay mode; the character does not split into separate solo and group copies.
 
-- **Solo mode:** solo-only actions and progression are stored locally in IndexedDB. They do not generate routine Supabase writes. The client uses versioned static rules/content from the application bundle/cache. Solo-local state is device-bound unless a future explicit export/backup feature is approved.
-- **Group mode:** any action affecting teammates, shared enemies/Bosses, shared discoveries, guilds, common facilities, marketplace, shared economy or persistent shared world state is submitted to Supabase and resolved/validated server-side. Confirmed responses are cached locally.
+- **Solo mode:** solo-only actions and progression are stored locally in Dexie/IndexedDB and cause no routine Supabase writes. The local save includes the personal character state and an ordered event history sufficient for later validation.
+- **Nightly backup:** create one local snapshot each night ahead of the player's next 24-hour action-renewal boundary. Retain prior snapshots, write atomically, and never upload solo data to Supabase. If the browser was closed at the scheduled time, run the overdue backup on next launch before allowing another solo mutation. Background execution while closed is best-effort, not guaranteed.
+- **Join group:** pause local mutations, prepare a consistent snapshot, and submit an idempotent import command. The server validates the snapshot and event history, applies anti-duplication and plausibility checks, and commits the character state. Membership is activated only after successful acknowledgement. On failure, the player remains solo and the local save is preserved.
+- **Group mode:** group/shared actions are validated and committed by Supabase. Local personal character data is updated only from acknowledged server results. Shared team/world assets remain server-owned.
+- **Leave group:** complete a server-confirmed membership transition, receive the final authoritative personal-character snapshot, store it locally, then resume solo-local persistence. If offline, departure remains pending and solo mutations do not resume against a stale snapshot.
 
-The mode is determined by the domain action, not merely by whether the player currently has a team. For example, a solo action in a personal instance remains local; an action against a shared Boss is server-side even if only one player is currently online.
+The server cannot cryptographically prove a history of actions that were generated entirely offline. Import validation therefore requires versioned schemas/rulesets, legal-value and progression checks, ownership checks, anti-duplication rules and anomaly limits. This is a controlled trust boundary, not a claim that arbitrary client data is inherently trustworthy.
 
-Solo and group state must be separately namespaced and cannot silently mutate one another. The solo-to-group progression transfer rule remains unresolved: before implementation, decide whether local solo-earned progression/items can be imported into group mode. If yes, define server validation and anti-cheat rules; if no, keep distinct solo and group progression tracks. Until then, no import path may be implemented.
+The backup is a local recovery point, not a cloud backup. IndexedDB data and its snapshots can still be lost if site data/browser profile is cleared or the device is lost. Portable export/restore is not included in this decision.
 
-See [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md) for storage details and acceptance tests.
+The backup schedule is relative to the action-renewal deadline but does not decide whether the 24-hour action system uses a fixed daily reset or a rolling renewal window; that timing rule remains open.
+
+See [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md) for the full transition protocol and acceptance tests.
