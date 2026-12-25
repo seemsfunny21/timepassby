@@ -2,7 +2,8 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createLocalCharacter } from "../character/create-local-character";
 import { localDb } from "../../infrastructure/local/database";
-import { attackSoloEncounter, beginSoloEncounter, completeSoloTravel, getSoloWorldSnapshot, startSoloTravel } from "./solo-world-service";
+import { attackSoloEncounter, beginSoloEncounter, completeSoloTravel, getSoloWorldSnapshot, restSoloHero, startSoloTravel } from "./solo-world-service";
+import { createWorldState } from "../../domain/world/world-state";
 
 describe("solo world gameplay", () => {
   beforeEach(async () => {
@@ -95,6 +96,17 @@ describe("solo world gameplay", () => {
     expect(sealed.world.materials["Κυνόδοντας άλφα"]).toBe(0);
     expect(sealed.energy.remaining).toBe(8);
     await expect(beginSoloEncounter("world-5", new Date(now.getTime() + 311_000))).rejects.toThrow("μετασχηματιστεί μόνιμα");
+  });
+
+
+  it("restores health at a safe settlement for one activity energy", async () => {
+    const now = new Date("2026-12-25T10:00:00.000Z");
+    const character = await createLocalCharacter({ profileId:"world-7", name:"Arion", raceId:"human", classId:"warrior", now });
+    const world = { ...createWorldState(), heroHealth:40 };
+    await localDb.characters.put({ ...character, version:character.version + 1, payload:{ ...character.payload, worldState:world } });
+    const rested = await restSoloHero("world-7", now);
+    expect(rested.world.heroHealth).toBe(100);
+    expect(rested.energy.remaining).toBe(11);
   });
 
   it("keeps the existing legacy journey payload intact", async () => {
