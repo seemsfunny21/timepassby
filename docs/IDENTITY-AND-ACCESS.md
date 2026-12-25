@@ -74,20 +74,11 @@
 - Δεν γίνεται αλλαγή του Zelda production authentication χωρίς ξεχωριστό migration plan και δοκιμές.
 
 
-## 9. Τεχνικό checkpoint πριν από κοινή αυθεντικοποίηση
+## 9. Επιβεβαιωμένο contract κοινής αυθεντικοποίησης
 
-Η σχεδιαστική απόφαση για κοινό Supabase project και κοινή ταυτότητα έχει εγκριθεί. Η τεχνική μέθοδος σύνδεσης όμως δεν έχει ακόμη επιβεβαιωθεί.
+Το κοινό Supabase project και το identity service έχουν επιθεωρηθεί. Το `app-accounts` εκδίδει opaque 64-character hexadecimal profile token, αποθηκευμένο hashed στο `public.app_account_sessions`. Δεν είναι Supabase Auth JWT. Το Time By Pass το επαληθεύει server-side με hash lookup και έλεγχο λήξης. Η Edge Function χρησιμοποιεί `verify_jwt = false` μόνο επειδή εφαρμόζει αυτή την explicit custom-session validation.
 
-Το υπάρχον Zelda περιγράφεται ότι χρησιμοποιεί custom account endpoint και δικά του player/session tokens. Δεν επιτρέπεται να θεωρηθεί ότι αυτά τα tokens είναι Supabase Auth JWTs ή ότι γίνονται δεκτά από Edge Functions με `verify_jwt`.
-
-Πριν υλοποιηθεί κοινό auth adapter απαιτείται επιθεώρηση του υπάρχοντος Zelda authentication code και του σωστού production project:
-- ακριβής μορφή access/refresh tokens και τρόπος επικύρωσής τους,
-- αν το project χρησιμοποιεί Supabase Auth ή custom token issuer,
-- αν τα tokens υπογράφονται από Supabase JWT signing keys και αν υποστηρίζουν RLS μέσω `auth.uid()`,
-- ασφαλής σύνδεση του υπάρχοντος account ID με το κοινό identity ID,
-- migration/rollback plan χωρίς αλλαγή ή διακοπή του Zelda login.
-
-Μέχρι τότε, ο Time By Pass client κρατά το auth provider ως injected interface. Δεν γίνεται deploy Edge Function που υποθέτει μη επιβεβαιωμένο token contract και δεν αλλάζει το Zelda production authentication.
+Το υπάρχον Zelda player token είναι ξεχωριστό από το κοινό profile token. Δεν γίνεται αποδοχή του ως κοινής ταυτότητας χωρίς link/validation. Η σύνδεση υπάρχοντος Zelda player θα γίνει με ασφαλές one-time pairing flow· δεν ζητάμε ούτε αποθηκεύουμε Zelda PIN/password μέσα στο Time By Pass. Η υφιστάμενη Zelda authentication λειτουργία δεν τροποποιήθηκε.
 
 
 ## 10. Verified shared Supabase implementation
