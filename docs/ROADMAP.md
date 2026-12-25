@@ -1,11 +1,13 @@
 # Time By Pass — Implementation Roadmap
 
-> Έκδοση 0.1 · Το repository ξεκινά ως καθαρή βάση τεκμηρίωσης. Κάθε φάση ολοκληρώνεται με δοκιμές και review πριν ξεκινήσει η επόμενη.
+> Έκδοση 0.2 · Κάθε φάση ολοκληρώνεται με δοκιμές και review πριν ξεκινήσει η επόμενη.
 
 ## Φάση 0 — Βάση έργου
 - [x] Δημιουργία GitHub repository `seemsfunny21/timepassby`.
 - [x] Αρχική αποτύπωση Master Design.
 - [x] Αρχική τεχνική αρχιτεκτονική.
+- [x] Καταγραφή κοινής ταυτότητας και ανεξάρτητης πρόσβασης ανά εφαρμογή.
+- [x] Καταγραφή στόχου desktop-first responsive web (υπολογιστής και κινητό).
 - [ ] Επιλογή client framework και package manager.
 - [ ] CI workflow, linting, formatting και type checking.
 - [ ] Environment variable template χωρίς secrets.
@@ -17,7 +19,8 @@
 - [ ] Επιβεβαίωση/σύνδεση Supabase project.
 - [ ] Supabase CLI version και τρέχουσα τεκμηρίωση.
 - [ ] Local migrations workflow.
-- [ ] Auth configuration.
+- [ ] Κοινό identity/auth contract και membership ανά εφαρμογή.
+- [ ] Ελεγχόμενο migration/linking υφιστάμενων Zelda accounts.
 - [ ] RLS baseline και tests.
 - [ ] Storage policies και private/public asset strategy.
 - [ ] Backup/export strategy.
@@ -89,7 +92,7 @@
 - [ ] Economy/balance simulation.
 - [ ] Cost monitoring και budget limits.
 - [ ] Backup/restore rehearsal.
-- [ ] Mobile usability and accessibility review.
+- [ ] Desktop, mobile usability and accessibility review.
 - [ ] Closed alpha με έως 10 παίκτες.
 - [ ] Bug triage, regression tests και release checklist.
 
