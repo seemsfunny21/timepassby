@@ -50,12 +50,15 @@
 ## Νέο εγκεκριμένο gameplay slice — D-011 (πριν από την επέκταση ομάδων)
 
 - [ ] Οριστικοποίηση αριθμητικών κανόνων travel time και activity energy.
-- [ ] Versioned world-map graph, routes, terrain και location interaction points.
-- [ ] Προσωπική solo-local μετακίνηση/ανακάλυψη με μη καταστροφική μετάβαση από το legacy journey.
-- [ ] Inspectable encounters και ambush rule engine.
-- [ ] Solo encounter/battle vertical slice με δραστηριότητες που χρεώνουν ενέργεια.
-- [ ] Shared group energy ledger και transactional spending/replenishment.
-- [ ] Dynamic enemy presence, lair cooldowns και permanent world-state transitions.
+- [x] Versioned starter world-map graph με 8 τοποθεσίες, routes, terrain labels και interaction points (solo prototype).
+- [x] Solo-local timed travel και ανακάλυψη με διατήρηση του legacy journey/save.
+- [x] Inspectable encounters, dynamic patrols και route ambush rules με προειδοποίηση.
+- [x] Solo battle vertical slice, activity energy, XP/gold/material rewards και defeat handling.
+- [x] Solo lair cooldown και μόνιμη σφράγιση της αρχικής φωλιάς.
+- [x] Pure group-energy ledger model με idempotency και tests.
+- [ ] Shared group energy ledger σε Supabase με transactional spending/replenishment.
+- [ ] Server-authoritative shared map, patrols, encounters, battle resolution και world-state transformations.
+- [ ] Γενικευμένες quest-driven μόνιμες αλλαγές σε πολλαπλές φωλιές/περιοχές.
 - [ ] Tests για time calculations, energy accounting, idempotency, lair lifecycle, solo/group isolation και migration.
 
 **Έξοδος:** ο παίκτης περιηγείται σε πραγματικό χάρτη, ταξιδεύει βάσει διαδρομών/χρόνου και έχει ουσιαστικές δραστηριότητες με ελεγμένο ενεργειακό κόστος.
@@ -182,3 +185,8 @@
 ## D-011 status note
 
 Η D-011 έχει εγκριθεί ως σχεδιαστική κατεύθυνση. Δεν έχουν υλοποιηθεί ακόμη ο νέος χάρτης, το timed travel, τα personal/group energy pools, τα encounter triggers ή ο κύκλος ζωής των φωλιών. Η παλιά 24-action διαδρομή παραμένει μόνο ως legacy prototype μέχρι να περάσει η νέα ροή τα acceptance tests.
+
+
+### v0.4 implementation note
+
+Ο πρώτος solo-local playable slice βρίσκεται στα `src/application/world` και `src/components/WorldMapPanel.tsx`. Οι τρέχουσες αριθμητικές τιμές είναι provisional playtest defaults και περιγράφονται στο `docs/features/WORLD-MAP-AND-ACTION-ECONOMY.md`. Η ομαδική έκδοση παραμένει μη ενεργή μέχρι να υπάρχει server-authoritative backend και end-to-end verification.
