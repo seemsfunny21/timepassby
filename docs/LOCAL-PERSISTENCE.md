@@ -18,7 +18,7 @@ The checksum is an accidental-corruption check only; it is not cryptographic pro
 
 ## Group transition boundary
 
-The application-level join/leave protocol is defined in src/application/group/group-transition-service.ts and requires an injected GroupSyncGateway. The authenticated HTTP adapter for Supabase Edge Functions exists in src/infrastructure/group/supabase-group-gateway.ts and requires a Time By Pass access-token provider plus a publishable key. The Edge Functions, database schema, RLS policies and identity/session integration are not deployed yet. The available connected Supabase projects do not identify a dedicated Time By Pass backend, and the identity specification requires preserving existing Zelda authentication. Do not guess a production target.
+The application-level join/leave protocol is defined in src/application/group/group-transition-service.ts and requires an injected GroupSyncGateway. The authenticated HTTP adapter for Supabase Edge Functions exists in src/infrastructure/group/supabase-group-gateway.ts and requires a Time By Pass access-token provider plus a publishable key. The Edge Functions, database schema, RLS policies and identity/session integration are not deployed yet. The approved target is the existing Zelda Supabase project, but its exact project ID has not been identified among the currently connected project references. The Zelda identity specification also describes a custom account/session flow; its token contract must be inspected before implementing Edge Function authentication. Do not guess a production target.
 
 ## Verification
 
