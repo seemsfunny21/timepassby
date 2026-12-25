@@ -25,6 +25,7 @@ export interface SoloEvent {
 
 export interface LocalBackup {
   id: string;
+  profileId: string;
   scheduledDayKey: string;
   createdAt: string;
   character: CharacterSave;
