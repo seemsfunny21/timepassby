@@ -294,3 +294,17 @@ State-changing operations are represented as versioned commands persisted in an 
 A team attack is one logical server command. The server captures the official membership/build/equipment/ruleset/enemy snapshot, resolves the attack and commits shared HP, costs, contributions, rewards and ledgers as one authoritative transaction. Offline attacks may wait in the outbox; they are not resolved or confirmed on the device.
 
 The initial team target remains up to 10 players. Ten players each submitting one attack near the same time can generate up to ten attack commands, but this is not a fixed maximum of ten battle reports per hour: accumulated movement points and multiple actions can increase volume. A single team attack can also include several members' automated actions while remaining one logical command. Optimize through command batching where ordering permits, transactional resolution, compact reports and selective refresh. Measure actual usage under ten-player concurrency tests before making quota or hourly-volume claims.
+
+
+## 18. Solo-local and group-synchronized persistence
+
+Time By Pass has two explicit gameplay persistence modes:
+
+- **Solo mode:** solo-only actions and progression are stored locally in IndexedDB. They do not generate routine Supabase writes. The client uses versioned static rules/content from the application bundle/cache. Solo-local state is device-bound unless a future explicit export/backup feature is approved.
+- **Group mode:** any action affecting teammates, shared enemies/Bosses, shared discoveries, guilds, common facilities, marketplace, shared economy or persistent shared world state is submitted to Supabase and resolved/validated server-side. Confirmed responses are cached locally.
+
+The mode is determined by the domain action, not merely by whether the player currently has a team. For example, a solo action in a personal instance remains local; an action against a shared Boss is server-side even if only one player is currently online.
+
+Solo and group state must be separately namespaced and cannot silently mutate one another. The solo-to-group progression transfer rule remains unresolved: before implementation, decide whether local solo-earned progression/items can be imported into group mode. If yes, define server validation and anti-cheat rules; if no, keep distinct solo and group progression tracks. Until then, no import path may be implemented.
+
+See [OFFLINE-FIRST-ARCHITECTURE.md](OFFLINE-FIRST-ARCHITECTURE.md) for storage details and acceptance tests.
