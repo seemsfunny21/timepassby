@@ -74,3 +74,14 @@ This file records durable project decisions. Do not delete superseded entries; u
   - Group departure is not complete until the server confirms it and provides the final personal-character snapshot. Offline departure remains pending; do not resume solo writes from stale group data.
   - Use idempotency keys, entity versions and transactional server updates for both transitions.
   - The backup is scheduled relative to the 24-hour action-renewal boundary; this decision does not settle fixed-reset versus rolling-renewal timing.
+
+
+### D-009 — Fixed daily action reset at Athens midnight
+- **Status:** Approved
+- **Decision:** The player has a daily pool of up to 24 movement actions. The pool refills to 24 at 00:00 every calendar day in the `Europe/Athens` time zone. Unused actions do not carry over. Actions may be spent individually or in batches.
+- **Reason:** A predictable shared daily boundary for all players in the game's configured time zone.
+- **Constraints:**
+  - Calculate the day key and next reset using the IANA `Europe/Athens` time zone, never the device's arbitrary local timezone or a fixed UTC offset.
+  - Handle daylight-saving changes by calendar date/time-zone rules.
+  - Do not implement rolling per-action 60-minute replenishment.
+  - The nightly solo backup runs at 23:50 `Europe/Athens`, before the 00:00 reset.
