@@ -27,7 +27,7 @@
     <aside class="hero-rail">
       <section class="travel-card card-surface">
         <span class="eyebrow">ΗΡΩΑΣ</span>
-        <div class="rail-hero"><img id="rail-avatar" src="assets/races/human-mage.svg" alt="" /><div><strong id="rail-name">Νέος ταξιδιώτης</strong><small id="rail-class">Δημιούργησε ήρωα</small></div></div>
+        <div class="rail-hero"><div id="rail-avatar" class="portrait-art portrait-human" role="img" aria-label="Πορτρέτο ήρωα"></div><div><strong id="rail-name">Νέος ταξιδιώτης</strong><small id="rail-class">Δημιούργησε ήρωα</small></div></div>
         <div class="rail-stat"><span>Ζωή</span><strong id="rail-hp">—</strong></div><div class="meter"><i id="rail-hp-meter"></i></div>
         <div class="rail-stat"><span>Ενέργεια</span><strong id="rail-energy">—</strong></div><div class="meter energy-meter"><i id="rail-energy-meter"></i></div>
         <div class="rail-stat"><span>Χρυσός</span><strong id="rail-gold">—</strong></div>
@@ -48,11 +48,11 @@
       <button class="home-point map-point" data-location="human-home" aria-label="Οικισμός Ανθρώπων"></button>
       <button class="home-point map-point" data-location="orc-home" aria-label="Οικισμός Ορκ"></button>
 
-      <button class="enemy-marker enemy-1 map-point" data-enemy="wolf" data-location="shadow-wood" type="button" aria-label="Λύκος των Σκιών"><span>🐺</span></button>
-      <button class="enemy-marker enemy-2 map-point" data-enemy="ogre" data-location="rock-pass" type="button" aria-label="Τρολ των Βράχων"><span>👹</span></button>
-      <button class="enemy-marker enemy-3 map-point" data-enemy="wraith" data-location="mist-marsh" type="button" aria-label="Στοιχειό της Ομίχλης"><span>👻</span></button>
-      <button class="enemy-marker enemy-4 map-point" data-enemy="captain" data-location="watchtower" type="button" aria-label="Φρουρός-Αρχηγός"><span>♛</span></button>
-      <button class="enemy-marker enemy-5 map-point" data-enemy="beast" data-location="ancient-vale" type="button" aria-label="Αρχαίο Θηρίο"><span>🐉</span></button>
+      <button class="enemy-marker enemy-1 map-point" data-enemy="wolf" data-location="shadow-wood" type="button" aria-label="Λύκος των Σκιών"><span class="map-creature map-creature-wolf" aria-hidden="true"></span></button>
+      <button class="enemy-marker enemy-2 map-point" data-enemy="ogre" data-location="rock-pass" type="button" aria-label="Τρολ των Βράχων"><span class="map-creature map-creature-ogre" aria-hidden="true"></span></button>
+      <button class="enemy-marker enemy-3 map-point" data-enemy="wraith" data-location="mist-marsh" type="button" aria-label="Στοιχειό της Ομίχλης"><span class="map-creature map-creature-wraith" aria-hidden="true"></span></button>
+      <button class="enemy-marker enemy-4 map-point" data-enemy="captain" data-location="watchtower" type="button" aria-label="Φρουρός-Αρχηγός"><span class="map-creature map-creature-captain" aria-hidden="true"></span></button>
+      <button class="enemy-marker enemy-5 map-point" data-enemy="beast" data-location="ancient-vale" type="button" aria-label="Αρχαίο Θηρίο"><span class="map-creature map-creature-beast" aria-hidden="true"></span></button>
       <button class="explore-marker explore-1 map-point" data-location="whispering-grove" type="button" aria-label="Άλσος των Ψιθύρων">✧</button>
       <button class="explore-marker explore-2 map-point" data-location="forgotten-shrine" type="button" aria-label="Ξεχασμένο Ιερό">⌖</button>
       <button class="explore-marker explore-3 map-point" data-location="old-market" type="button" aria-label="Παλιό Παζάρι">⚒</button>
